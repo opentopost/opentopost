@@ -1,17 +1,17 @@
 import {
-  Bell,
   BookOpen,
   Cpu,
   FileText,
   GitPullRequest,
   Hash,
   KeyRound,
-  LifeBuoy,
   ListChecks,
-  MessagesSquare,
+  Mail,
+  Mic,
   Plug,
   Send,
   SquareKanban,
+  StickyNote,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -22,26 +22,26 @@ const ico = (Icon: typeof Hash) => <Icon size={13} strokeWidth={1.75} />;
 const GROUPS: { label: string; title: string; items: Item[]; wide?: boolean }[] = [
   {
     label: "Reads from",
-    title: "Where your team already works",
+    title: "Where your work already lives",
     wide: true,
     items: [
-      { name: "Slack", icon: ico(Hash) },
       { name: "GitHub", icon: ico(GitPullRequest) },
       { name: "Linear", icon: ico(ListChecks) },
-      { name: "Jira", icon: ico(SquareKanban) },
       { name: "Notion", icon: ico(BookOpen) },
       { name: "Google Docs", icon: ico(FileText) },
-      { name: "Intercom", icon: ico(MessagesSquare) },
-      { name: "Zendesk", icon: ico(LifeBuoy) },
+      { name: "Voice notes", icon: ico(Mic) },
+      { name: "Your notes", icon: ico(StickyNote) },
+      { name: "Jira", icon: ico(SquareKanban) },
+      { name: "Slack", icon: ico(Hash) },
       { name: "MCP servers", icon: ico(Plug) },
     ],
   },
   {
     label: "Sends to",
-    title: "Where posts and reminders go",
+    title: "Where posts and recaps go",
     items: [
       { name: "LinkedIn", icon: ico(Send), note: "Publish" },
-      { name: "Slack", icon: ico(Bell), note: "Recaps" },
+      { name: "Your inbox", icon: ico(Mail), note: "Fridays" },
     ],
   },
   {

@@ -24,6 +24,12 @@ async function memberships(ctx: QueryCtx, subject: string) {
   return rows.sort((a, b) => (b.lastActiveAt ?? b._creationTime) - (a.lastActiveAt ?? a._creationTime));
 }
 
+/** Hosted sign-ups start as one person. A self-hosted copy is usually run by a team, so it starts as one. */
+const defaultKind = () => (deploymentMode() === "hosted" ? ("individual" as const) : ("team" as const));
+
+/** One person on Free or Pro sees only their own pages. A team, or anyone on the Team plan, sees the team pages too. */
+export const isSolo = (workspace: Doc<"workspaces">, plan: string) => workspace.kind === "individual" && plan !== "team";
+
 export const ensure = mutation({
   args: { timezone: v.string(), accessCode: v.optional(v.string()) },
   handler: async (ctx, args) => {
@@ -70,6 +76,7 @@ export const ensure = mutation({
       kindeOrgCode: firstOrgCode(identity),
       timezone: args.timezone,
       scanDay: 1,
+      kind: defaultKind(),
     });
     await ctx.db.insert("members", {
       workspaceId,
@@ -122,6 +129,7 @@ export const current = query({
         retentionDays: workspace.retentionDays ?? null,
       },
       plan: ent.plan,
+      solo: isSolo(workspace, ent.plan),
       features: ent.features,
       member: {
         _id: member._id,
@@ -131,6 +139,8 @@ export const current = query({
         timezone: member.timezone ?? null,
         postHour: member.postHour ?? null,
         autopilotOptIn: member.autopilotOptIn ?? false,
+        goal: member.goal ? { knownFor: member.goal.knownFor, audience: member.goal.audience } : null,
+        recapEmail: member.recapEmail !== false,
       },
       workspaces: all.filter((row): row is NonNullable<typeof row> => row !== null),
       mode: ent.mode,
@@ -249,7 +259,7 @@ export const create = mutation({
     }
     const name = args.name.trim();
     if (name.length < 2 || name.length > 60) throw new ConvexError("Use a name between 2 and 60 characters.");
-    const workspaceId = await ctx.db.insert("workspaces", { name, timezone: args.timezone, scanDay: 1 });
+    const workspaceId = await ctx.db.insert("workspaces", { name, timezone: args.timezone, scanDay: 1, kind: defaultKind() });
     await ctx.db.insert("members", {
       workspaceId,
       kindeUserId: identity.subject,

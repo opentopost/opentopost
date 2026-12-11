@@ -8,6 +8,8 @@ import { buttonClass, Eyebrow } from "../ui";
 import { MobileMenu } from "./mobile-menu";
 
 export const REPO_URL = "https://github.com/opentopost/opentopost";
+/** The fixed demo of one person's workspace. */
+export const DEMO_URL = "https://demo.opentopost.com/solo";
 
 export function GitHubIcon({ size = 16 }: { size?: number }) {
   return (
@@ -18,10 +20,10 @@ export function GitHubIcon({ size = 16 }: { size?: number }) {
 }
 
 const NAV = [
-  { href: "/how-it-works", label: "Product" },
-  { href: "/security", label: "Security" },
+  { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
-  { href: "/self-host", label: "Self-host" },
+  { href: "/tools", label: "Free tools" },
+  { href: "/security", label: "Security" },
 ];
 
 export function Container({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -192,9 +194,9 @@ export function StartButtons({ size = "md", deployHref }: { size?: "sm" | "md" |
           Deploy your own
         </a>
       ) : (
-        <Link href="/self-host" className={buttonClass("secondary", size)}>
-          Deploy your own
-        </Link>
+        <a href={DEMO_URL} className={buttonClass("secondary", size)}>
+          See the demo
+        </a>
       )}
     </div>
   );

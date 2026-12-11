@@ -529,6 +529,7 @@ async function repairUnsourced(
   if (bad.length === 0) return { body: input.body, claims: input.claims };
   try {
     const { output } = await structured(ctx, input.workspaceId, "draft", {
+      call: "repair-unsourced",
       instructions: REPAIR_INSTRUCTIONS + channelGuide(input.channel),
       prompt: [
         input.voice,
@@ -574,6 +575,7 @@ export async function fixTells(
   if (found.length === 0) return unchanged;
   try {
     const { output } = await structured(ctx, input.workspaceId, "draft", {
+      call: "fix-tells",
       model: input.model,
       instructions: TELL_FIX_INSTRUCTIONS + channelGuide(input.channel),
       prompt: [
@@ -614,6 +616,7 @@ export const generate = internalAction({
     try {
       if (draft.pendingInstruction) {
         const { output } = await structured(ctx, draft.workspaceId, "draft", {
+          call: "revise-post",
           instructions: REVISION_INSTRUCTIONS + channelGuide(draft.channel),
           prompt: [
             voiceBlock(voice),
@@ -653,6 +656,7 @@ export const generate = internalAction({
       }
 
       const { output, provider, modelId } = await structured(ctx, draft.workspaceId, "draft", {
+        call: "draft-post",
         instructions: (input.company ? COMPANY_DRAFT_INSTRUCTIONS : DRAFT_INSTRUCTIONS) + channelGuide(draft.channel),
         prompt: [
           input.company ? `Company: ${input.memberName}` : `Author: ${input.memberName}`,
@@ -722,6 +726,7 @@ export const verify = internalAction({
     const text = `${draft.hook ?? draft.hooks[0] ?? ""}\n\n${draft.body}`;
     try {
       const { output } = await structured(ctx, draft.workspaceId, "score", {
+        call: "verify-post",
         instructions: VERIFY_INSTRUCTIONS,
         prompt: [rulesBlock(rules), factsBlock(facts), quote("post", text)].filter(Boolean).join("\n\n"),
         schema: z.object({

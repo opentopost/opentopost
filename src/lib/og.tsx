@@ -59,7 +59,7 @@ export async function renderOg(key: PageKey) {
             </span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 24, color: "#343434" }}>
-            <span>{"Posts from real work, in your team's voice."}</span>
+            <span>{"LinkedIn posts from the work you already do."}</span>
             <span style={{ background: "#FF00F4", color: "#fff", padding: "10px 20px", borderRadius: 8, fontWeight: 600 }}>
               Start free
             </span>

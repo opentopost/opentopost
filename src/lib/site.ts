@@ -2,9 +2,9 @@ export const SITE = {
   name: "opentopost",
   // The public address of the website. Canonical links, the sitemap, and social images always use it.
   url: "https://opentopost.com",
-  title: "opentopost: your team's real work, posted in their own voice",
+  title: "opentopost: LinkedIn posts from the work you already do",
   description:
-    "opentopost turns your team's work in Slack, GitHub, and notes into LinkedIn posts in each person's voice and your company's, with every claim linked to its source. Open source, free with your own model key.",
+    "opentopost reads your GitHub, Linear, Notion, Google Docs, and voice notes, finds what is worth posting, and writes LinkedIn posts in your voice with every claim linked to its source. Then it shows what each post brought you. Free with your own model key.",
   repo: "https://github.com/opentopost/opentopost",
   creator: { name: "Shola Jegede", url: "https://sholajegede.com", x: "@wani_shola" },
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? null,
@@ -17,15 +17,15 @@ export const PAGES = {
     title: SITE.title,
     description: SITE.description,
     eyebrow: "Posts from real work",
-    heading: "Your team's real work, posted in their own voice",
+    heading: "You shipped real things this week. Nobody knows.",
   },
   howItWorks: {
     path: "/how-it-works",
     title: "How it works",
     description:
-      "How opentopost finds post ideas in your team's work each week, drafts them in each person's voice, and shows which posts drove clicks.",
+      "How opentopost reads your work, ranks ideas by your goal, drafts LinkedIn posts in your voice with every claim checked, and shows what each post brought you.",
     eyebrow: "How it works",
-    heading: "From real work to a published post",
+    heading: "From the work you did to a post that brings something back",
   },
   selfHost: {
     path: "/self-host",
@@ -39,9 +39,9 @@ export const PAGES = {
     path: "/pricing",
     title: "Pricing",
     description:
-      "opentopost is free with your own model key, and free to self-host. Pro ($19 a month) and Team ($15 per member a month) include the AI, and Team adds review, company rules, Slack, and recaps.",
+      "opentopost is free with your own model key. Pro is $19 a month and includes the models and a daily scan of your work. Team is $15 per member a month for companies.",
     eyebrow: "Pricing",
-    heading: "Free with your own key. Paid plans add your team's workflow.",
+    heading: "Free with your own key. $19 a month and we run the models.",
   },
   privacy: {
     path: "/privacy",
@@ -109,7 +109,7 @@ export const PAGES = {
     path: "/compare/taplio",
     title: "opentopost vs Taplio",
     description:
-      "Taplio helps one person grow on LinkedIn. opentopost turns a whole team's shipped work into posts with sources, review, and signup tracking.",
+      "Taplio drafts LinkedIn posts from viral posts and prompts. opentopost writes them from the work you actually shipped, checks every claim, and shows what each post brought you.",
     eyebrow: "Compare",
     heading: "opentopost vs Taplio",
   },

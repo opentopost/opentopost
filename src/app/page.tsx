@@ -1,24 +1,5 @@
 import { StartCta } from "@/components/marketing/cta";
-import {
-  ArrowRight,
-  Bot,
-  ChartLine,
-  ClipboardCheck,
-  FileSearch,
-  GitPullRequest,
-  History,
-  KeyRound,
-  Lock,
-  Lightbulb,
-  MessageSquare,
-  Plug,
-  ScrollText,
-  Server,
-  ShieldCheck,
-  Timer,
-  Users,
-  Webhook,
-} from "lucide-react";
+import { ArrowRight, ChartLine, KeyRound, Lightbulb, ShieldCheck, Timer, Trash2, Users } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
@@ -26,14 +7,13 @@ import { IconTile } from "@/components/mark";
 import { Integrations } from "@/components/marketing/integrations";
 import { HeroVignette, Vignette, type VignetteName } from "@/components/marketing/vignettes";
 import { Faq } from "@/components/marketing/sections";
-import { Container, FinalCta, MarketingShell, REPO_URL, SectionHead } from "@/components/marketing/shell";
+import { Container, DEMO_URL, FinalCta, MarketingShell, REPO_URL, SectionHead } from "@/components/marketing/shell";
 import { buttonClass, Check, Eyebrow } from "@/components/ui";
 import { FAQ } from "@/lib/faq";
-import { PLANS } from "@/lib/pricing";
+import { PERSONAL_PLANS, TEAM_PLAN } from "@/lib/pricing";
 import { pageMetadata, SITE } from "@/lib/site";
 
 const icon = (Icon: typeof ShieldCheck, size = 14) => <Icon size={size} strokeWidth={1.75} />;
-
 
 export const metadata: Metadata = pageMetadata("home");
 
@@ -86,46 +66,36 @@ const STRUCTURED_DATA = {
 const TOUR: { name: VignetteName; eyebrow: string; title: string; body: string; points: string[] }[] = [
   {
     name: "moments",
-    eyebrow: "Moments",
-    title: "Every post starts with something that really happened",
-    body: "opentopost reads the work your team already does and pulls out moments: a launch, a fix, a customer result, a hard lesson. Each fact keeps the exact quote it came from.",
-    points: ["Reads Slack, GitHub, Linear, Jira, Notion, Google Docs, and MCP servers", "Every fact quotes its source word for word", "Numbers that are not in a source are removed"],
+    eyebrow: "Your work, read for you",
+    title: "Every post starts with something you actually did",
+    body: "opentopost reads the places your work already lives and pulls out what is worth talking about: a fix, a launch, a number that moved, a lesson from an outage. Every fact keeps the exact line it came from.",
+    points: [
+      "GitHub, Linear, Notion, Google Docs, pasted notes, and voice notes",
+      "Ideas ranked by what you want to be known for",
+      "Numbers that are not in a source are removed",
+    ],
   },
   {
     name: "draft",
-    eyebrow: "Drafts",
-    title: "Drafts in their voice, with sources",
-    body: "Claim an idea and get three hooks and a full post, written the way that person writes. Every claim links to the quote behind it, and the post publishes to LinkedIn on schedule.",
-    points: ["Learns each person's voice from their own writing", "Every claim checked against its source", "Publishes on schedule, or approve it in Slack"],
+    eyebrow: "Drafts in your voice",
+    title: "Written the way you write, and checked line by line",
+    body: "You get three opening lines and a full post, written from your own posts and voice notes. Every claim links to the line that supports it, so you know the post is true before anyone else reads it.",
+    points: ["Learns from your posts, articles, screenshots, and voice notes", "Unsupported claims are flagged before you can post", "Ask for a change in one sentence"],
   },
   {
-    name: "recap",
-    eyebrow: "Recap",
-    title: "Outcomes your leadership cares about",
-    body: "Every Friday, a recap shows what the team posted and what it drove: link clicks, signups, demos, and job applications. Not likes.",
-    points: ["Tracked links on every post", "Signups reported from your own site", "Posted to Slack every Friday"],
+    name: "results",
+    eyebrow: "What it brought you",
+    title: "Likes are not the point. The DM from a hiring manager is.",
+    body: "Each post goes out on your LinkedIn with a tracked link. Results shows the clicks on every post and a log of the DMs, calls, offers, and clients you tie to it, so after a few weeks you know which posts actually move your goal.",
+    points: ["Clicks on every post from its tracked link", "Log a DM, call, offer, or client against the post that started it", "A recap email every Friday"],
   },
 ];
 
-const AGENT_SURFACES = [
-  { i: Bot, t: "MCP server", b: "Connect Claude, Cursor, or any MCP client. 18 tools cover ideas, drafts, review, scheduling, and recaps." },
-  { i: Webhook, t: "REST API and webhooks", b: "Scoped API keys, one endpoint per tool, and signed webhooks for new ideas, drafts, posts, and signups." },
-  { i: MessageSquare, t: "Slack", b: "Drafts arrive by DM. Approve, edit, or pass with one click, or reply in the thread to ask for changes." },
-];
-
-const CONTROLS = [
-  { i: ClipboardCheck, t: "Review before posting", b: "Reviewers approve drafts. Company posts always need an approval." },
-  { i: Users, t: "Four roles", b: "Owner, admin, reviewer, and member, each with only the access it needs." },
-  { i: History, t: "Audit log", b: "Every draft, review, schedule, key, and setting change is logged with who did it and from where." },
-  { i: Lock, t: "SSO and SCIM", b: "Email, Google, passkeys, SAML SSO, SCIM, and MFA through Kinde." },
-  { i: KeyRound, t: "Encrypted secrets", b: "Model keys, Slack, LinkedIn, and MCP tokens are encrypted with AES-256-GCM." },
-  { i: Server, t: "Self-host any time", b: "The same code runs on your own Convex and Kinde accounts, with every feature and no limits." },
-  { i: ScrollText, t: "Company rules", b: "Write what you never claim, name, or share. Every scan and draft follows it." },
-  { i: FileSearch, t: "Traceable claims", b: "Each claim links to the quote that supports it. Unsupported numbers are flagged." },
-  { i: GitPullRequest, t: "Read-only GitHub", b: "A GitHub App you install on the repositories you choose. It reads pull requests and releases only." },
-  { i: Plug, t: "Safe MCP access", b: "Only tools that read are allowed. The model never calls tools, so source text cannot trigger actions." },
-  { i: KeyRound, t: "Scoped API keys", b: "Keys are stored only as a SHA-256 hash, with read, draft, publish, or admin scope." },
-  { i: Timer, t: "Data retention", b: "Choose how long source text is kept. Older text is removed every day." },
+const TRUST = [
+  { i: ShieldCheck, t: "Read-only", b: "Sources can only be read, and you choose what each one sees." },
+  { i: KeyRound, t: "Encrypted keys", b: "Model keys and tokens are encrypted with AES-256-GCM." },
+  { i: Timer, t: "Your retention", b: "Choose how long source text is kept. Older text is removed every day." },
+  { i: Trash2, t: "Delete any time", b: "Delete your account and everything in it from Settings." },
 ];
 
 export default function Home() {
@@ -141,29 +111,26 @@ export default function Home() {
             className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 py-1 pr-3 pl-1 text-[13px] text-body hover:bg-surface"
           >
             <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[12px] font-medium text-ink">New</span>
-            Agents, MCP, webhooks, and CRM sync
+            Voice notes and a Results page
             <ArrowRight size={13} strokeWidth={1.75} />
           </Link>
-          <h1 className="max-w-[920px] text-[42px] leading-[1.08] tracking-[-0.035em] md:text-[64px]">
-            Your team&apos;s real work, posted in their own voice
-          </h1>
-          <p className="max-w-[640px] text-lead text-body">
-            opentopost turns what your team ships into posts from the person who did the work, and shows which posts brought signups.
+          <h1 className="max-w-[920px] text-[42px] leading-[1.08] tracking-[-0.035em] md:text-[64px]">You shipped real things this week. Nobody knows.</h1>
+          <p className="max-w-[660px] text-lead text-body">
+            opentopost reads the work you already do, finds what is worth talking about, and writes LinkedIn posts in your voice with every claim linked to
+            its source. Then it shows you what each post brought in.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            <StartCta postLoginRedirectURL="/insights?audit=1" size="lg">
-              Get your free distribution audit
-            </StartCta>
-            <StartCta size="lg" variant="secondary" demoHidden>
-              Start free
-            </StartCta>
+            <StartCta size="lg">Start free</StartCta>
+            <a href={DEMO_URL} className={buttonClass("secondary", "lg")}>
+              See the demo
+            </a>
           </div>
+          <p className="text-[13px] text-muted">For engineers, DevRels, designers, and technical founders.</p>
         </Container>
         <Container className="relative mt-14">
           <HeroVignette />
         </Container>
       </section>
-
 
       <section className="pt-16">
         <Container>
@@ -174,15 +141,15 @@ export default function Home() {
       <section className="py-24 md:py-28">
         <Container className="flex flex-col gap-10">
           <SectionHead
-            eyebrow="Why teams use it"
-            title="Your people do the work. Almost none of it gets posted."
-            body="Engineers, designers, and support teams solve real problems every week. A post from the person who did the work earns more trust than any ad. opentopost removes what stops them: the idea, the writing, the proof, and the habit."
+            eyebrow="The problem"
+            title="Your best proof is sitting in a pull request nobody outside your team will read"
+            body="Hiring managers, clients, and founders look you up before they reply. They find a profile that has not changed in a year, while the fix you merged on Tuesday and the outage you closed on Friday stay in tools they cannot see. You do not lack things to say. You lack the hour it takes to say them."
           />
           <div className="grid gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-3">
             {[
-              { i: Lightbulb, t: "No blank page", b: "Ideas come from this week's real work, scored and matched to the person closest to it." },
-              { i: ShieldCheck, t: "No slop", b: "Drafts use only facts from your sources, in a voice learned from each person." },
-              { i: ChartLine, t: "No guessing", b: "Tracked links and signups show which posts moved the business." },
+              { i: Lightbulb, t: "No blank page", b: "Ideas come from your own week, ranked by what you want to be known for and who you want to reach." },
+              { i: ShieldCheck, t: "Nothing made up", b: "Drafts use only facts from your sources. Every claim links to the line that supports it." },
+              { i: ChartLine, t: "No guessing", b: "Clicks on every post, and a log of the DMs, calls, and offers each one brought you." },
             ].map((item) => (
               <div key={item.t} className="flex flex-col gap-3 bg-canvas p-6 md:p-8">
                 <IconTile tone="accent" size={32}>
@@ -224,40 +191,13 @@ export default function Home() {
       <section className="pb-24 md:pb-28">
         <Container className="flex flex-col gap-10">
           <SectionHead
-            eyebrow="Agent ready"
-            title="Every step works from an agent, an API call, or Slack"
-            body="Your agents can find ideas, write drafts, ask for review, schedule, and report outcomes with the same rules and audit log as the app."
+            eyebrow="Your work stays yours"
+            title="It reads your private work, so it is built to keep it private"
+            body="opentopost only reads what you connect, never writes back to your tools, and never posts without your say."
             tone="sky"
           />
-          <div className="grid gap-4 md:grid-cols-3">
-            {AGENT_SURFACES.map((item) => (
-              <div key={item.t} className="flex flex-col gap-3 rounded-card border border-line bg-surface p-6">
-                <IconTile tone="sky" size={32}>
-                  {icon(item.i)}
-                </IconTile>
-                <h3 className="text-[18px] font-medium">{item.t}</h3>
-                <p className="text-[14px] leading-relaxed text-body">{item.b}</p>
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/docs/agents" className={buttonClass("secondary", "md")}>
-              Read the agent guide
-            </Link>
-          </div>
-        </Container>
-      </section>
-
-      <section className="pb-24 md:pb-28">
-        <Container className="flex flex-col gap-10">
-          <SectionHead
-            eyebrow="Built for companies"
-            title="Controls your legal, security, and brand teams will ask for"
-            body="opentopost reads private work, so it is built to keep that work safe and every public word accountable."
-            tone="sky"
-          />
-          <div className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-            {CONTROLS.slice(0, 6).map((item) => (
+          <div className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+            {TRUST.map((item) => (
               <div key={item.t} className="flex flex-col gap-3 bg-canvas p-6">
                 <span className="inline-flex size-8 items-center justify-center rounded-control border border-line bg-surface text-ink">{icon(item.i)}</span>
                 <h3 className="text-[16px] font-medium">{item.t}</h3>
@@ -269,9 +209,6 @@ export default function Home() {
             <Link href="/security" className={buttonClass("secondary", "md")}>
               Read the security overview
             </Link>
-            <Link href="/self-host" className={buttonClass("ghost", "md")}>
-              Self-host it
-            </Link>
           </div>
         </Container>
       </section>
@@ -280,28 +217,35 @@ export default function Home() {
         <Container className="flex flex-col gap-10">
           <SectionHead
             eyebrow="Pricing"
-            title="Start free. Pay when you want us to run the models."
-            body="Every plan includes moments, drafts in your voice, claim checks, and the calendar. Team adds review, rules, Slack, recaps, and signup tracking."
+            title="Free with your own key. $19 a month and we run the models."
+            body="Both plans read your work, write in your voice, check every claim, post on schedule, and show what each post brought you."
           />
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {PLANS.map((plan) => (
+          <div className="grid gap-4 md:grid-cols-2">
+            {PERSONAL_PLANS.map((plan) => (
               <Link
                 key={plan.id}
                 href="/pricing"
-                className={`flex flex-col gap-3 rounded-card border p-6 transition-colors hover:bg-surface ${plan.id === "team" ? "border-ink" : "border-line"}`}
+                className={`flex flex-col gap-3 rounded-card border p-6 transition-colors hover:bg-surface ${plan.id === "pro" ? "border-ink" : "border-line"}`}
               >
                 <div className="flex items-center justify-between">
                   <h3 className="text-[18px] font-medium">{plan.name}</h3>
-                  {plan.id === "team" && <span className="rounded-[4px] bg-ink px-1.5 py-0.5 text-[11px] font-medium text-white">Most teams</span>}
+                  {plan.id === "pro" && <span className="rounded-[4px] bg-ink px-1.5 py-0.5 text-[11px] font-medium text-white">Most people</span>}
                 </div>
                 <p>
-                  <span className="text-[32px] tracking-[-0.03em]">{plan.price}</span>{" "}
-                  <span className="text-[13px] text-muted">{plan.period}</span>
+                  <span className="text-[32px] tracking-[-0.03em]">{plan.price}</span> <span className="text-[13px] text-muted">{plan.period}</span>
                 </p>
                 <p className="text-[14px] text-body">{plan.who}</p>
               </Link>
             ))}
           </div>
+          <Link href="/pricing#teams" className="flex items-center gap-3 rounded-card border border-line bg-sky/30 px-5 py-4 text-[14px] text-body hover:bg-sky/50">
+            <Users size={16} strokeWidth={1.75} className="shrink-0 text-ink" />
+            <span className="min-w-0 flex-1">
+              <span className="font-medium text-ink">Posting as a team?</span> {TEAM_PLAN.name} adds members, review before posting, and Slack, at {TEAM_PLAN.price}{" "}
+              {TEAM_PLAN.period}.
+            </span>
+            <ArrowRight size={14} strokeWidth={1.75} className="shrink-0" />
+          </Link>
         </Container>
       </section>
 
@@ -325,13 +269,13 @@ export default function Home() {
               .
             </p>
           </div>
-          <Faq items={FAQ.slice(0, 6)} />
+          <Faq items={FAQ.slice(0, 7)} />
         </Container>
       </section>
 
       <FinalCta
-        title="Your team already did the work"
-        body="Connect one source and get your distribution audit in a few minutes. Free with your own model key."
+        title="Your week already happened"
+        body="Connect GitHub, or record a two-minute voice note about what you worked on. Your first draft is ready in a few minutes."
       />
     </MarketingShell>
   );

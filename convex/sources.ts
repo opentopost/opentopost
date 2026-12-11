@@ -48,7 +48,7 @@ export const saveItems = internalMutation({
   },
 });
 
-async function notesSource(ctx: MutationCtx, workspaceId: Id<"workspaces">): Promise<Id<"sources">> {
+export async function notesSource(ctx: MutationCtx, workspaceId: Id<"workspaces">): Promise<Id<"sources">> {
   const sources = await ctx.db
     .query("sources")
     .withIndex("by_workspace", (q) => q.eq("workspaceId", workspaceId))

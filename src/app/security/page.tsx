@@ -129,7 +129,7 @@ export default function Security() {
           </a>
         </div>
       </Container>
-      <FinalCta title="Read the code, then start" body="Use the hosted version, or run your own copy." />
+      <FinalCta title="Read the code, then start" body="Use the hosted version in a few minutes. The code is public if you want to read it first." />
     </MarketingShell>
   );
 }

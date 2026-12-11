@@ -42,7 +42,7 @@ export function ComparePage({
       <Container>
         <PageHero eyebrow="Compare" title={meta.heading} body={intro}>
           <div className="flex flex-wrap gap-2">
-            <StartCta postLoginRedirectURL="/insights?audit=1">Get your free distribution audit</StartCta>
+            <StartCta>Start free</StartCta>
             <Link href="/how-it-works" className={buttonClass("secondary", "md")}>
               How it works
             </Link>
@@ -70,7 +70,7 @@ export function ComparePage({
 
       <section className="pb-20">
         <Container className="flex flex-col gap-10">
-          <SectionHead eyebrow="Which one" title="Pick the one that fits the job" body="They solve different problems. Some teams use both." />
+          <SectionHead eyebrow="Which one" title="Pick the one that fits the job" body="They solve different problems. Some people use both." />
           <div className="grid gap-4 md:grid-cols-2">
             {[
               { title: `Pick ${rival} if`, points: pickThem, tone: "bg-surface" },
@@ -92,7 +92,7 @@ export function ComparePage({
         </Container>
       </section>
 
-      <FinalCta title="See what your team has not posted yet" body="Connect one source and get your distribution audit in a few minutes. Free with your own model key." />
+      <FinalCta title="See what your week was worth" body="Connect GitHub or record a voice note about your week. Your first draft is ready in a few minutes. Free with your own model key." />
     </MarketingShell>
   );
 }

@@ -5,6 +5,7 @@ import type { ActionCtx } from "../_generated/server";
 import { getModel, type ResolvedModel } from "./model";
 import { internal } from "../_generated/api";
 import type { Provider, Task } from "./providers";
+import { metadataHeader, weflayr, type CallName } from "./weflayr";
 
 export type Usage = { input: number; output: number };
 
@@ -20,32 +21,55 @@ export async function structured<T extends z.ZodType>(
     schema: T;
     files?: InputFile[];
     media?: boolean;
+    /** Which call this is, so Weflayr can show cost and run benchmarks per call. */
+    call?: CallName;
     /** An exact model to use instead of the workspace's. Usage is not charged to the workspace. */
     model?: ResolvedModel;
   },
 ): Promise<{ output: z.infer<T>; usage: Usage; provider: Provider; modelId: string }> {
   if (!options.model && !workspaceId) throw new Error("A workspace or a model is needed.");
-  const resolved = options.model ?? (await getModel(ctx, workspaceId!, task, options.media ?? false));
-  const common = {
-    model: resolved.model,
-    instructions: options.instructions,
-    output: Output.object({ schema: options.schema }),
-    maxRetries: 4,
+  const resolved =
+    options.model ?? (await getModel(ctx, workspaceId!, task, options.media ?? false, !options.files?.length));
+  const run = async (target: ResolvedModel) => {
+    const common = {
+      model: target.model,
+      instructions: options.instructions,
+      output: Output.object({ schema: options.schema }),
+      maxRetries: 4,
+      headers: target.gateway
+        ? { "x-weflayr-metadata": metadataHeader(target.gateway, options.call ?? task) }
+        : undefined,
+    };
+    return options.files?.length
+      ? await generateText({
+          ...common,
+          messages: [
+            {
+              role: "user",
+              content: [
+                { type: "text", text: options.prompt },
+                ...options.files.map((file) => ({ type: "file" as const, data: file.data, mediaType: file.mediaType })),
+              ],
+            },
+          ],
+        })
+      : await generateText({ ...common, prompt: options.prompt });
   };
-  const result = options.files?.length
-    ? await generateText({
-        ...common,
-        messages: [
+  const direct = async () => await run(await getModel(ctx, workspaceId!, task, options.media ?? false, false));
+  const result =
+    resolved.gateway && workspaceId
+      ? // A gateway problem (no credits, an outage, a model it does not know) must never stop a customer's post.
+        await weflayr.withFallback(
+          ctx,
           {
-            role: "user",
-            content: [
-              { type: "text", text: options.prompt },
-              ...options.files.map((file) => ({ type: "file" as const, data: file.data, mediaType: file.mediaType })),
-            ],
+            customer: resolved.gateway.customerName,
+            plan: resolved.gateway.plan,
+            call: options.call ?? task,
+            model: resolved.modelId,
           },
-        ],
-      })
-    : await generateText({ ...common, prompt: options.prompt });
+          { gateway: () => run(resolved), direct },
+        )
+      : await run(resolved);
   const usage = { input: result.usage.inputTokens ?? 0, output: result.usage.outputTokens ?? 0 };
   if (resolved.hosted && !options.model && workspaceId) {
     await ctx.runMutation(internal.billing.recordUsage, { workspaceId, ...usage });

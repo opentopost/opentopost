@@ -96,7 +96,13 @@ export const resolve = internalQuery({
             .unique()
         : null;
       if (hostedName && hosted) {
-        return { provider: hostedName, modelId: hosted.modelId, hosted: true as const };
+        return {
+          provider: hostedName,
+          modelId: hosted.modelId,
+          hosted: true as const,
+          workspaceName: workspace.name,
+          plan: ent.plan,
+        };
       }
     }
 

@@ -145,6 +145,10 @@ export default defineSchema({
       v.object({ sub: v.string(), name: v.string(), expiresAt: v.number(), connectedAt: v.number() }),
     ),
     slackUserId: v.optional(v.string()),
+    // What this person wants to be known for and who they want to reach. Ideas are scored against it.
+    goal: v.optional(v.object({ knownFor: v.string(), audience: v.string(), setAt: v.number() })),
+    // The Friday recap email. On unless set to false.
+    recapEmail: v.optional(v.boolean()),
   })
     .index("by_user", ["kindeUserId"])
     .index("by_workspace", ["workspaceId"])
@@ -220,6 +224,19 @@ export default defineSchema({
     enabled: v.boolean(),
     lastScannedAt: v.optional(v.number()),
   }).index("by_workspace", ["workspaceId"]),
+
+  // A recorded voice note waiting to be transcribed into a note. The row is deleted when it becomes a note.
+  voiceNotes: defineTable({
+    workspaceId: v.id("workspaces"),
+    memberId: v.id("members"),
+    storageId: v.optional(v.id("_storage")),
+    mimeType: v.string(),
+    status: v.union(v.literal("processing"), v.literal("failed")),
+    error: v.optional(v.string()),
+    createdAt: v.number(),
+  })
+    .index("by_member", ["memberId"])
+    .index("by_workspace", ["workspaceId"]),
 
   sourceItems: defineTable({
     workspaceId: v.id("workspaces"),
@@ -430,6 +447,27 @@ export default defineSchema({
     .index("by_draft", ["draftId"])
     .index("by_workspace_posted", ["workspaceId", "postedAt"])
     .index("by_member", ["memberId"]),
+
+  // What a post brought one person, logged by them: a DM, a call, an offer, a client.
+  outcomes: defineTable({
+    workspaceId: v.id("workspaces"),
+    memberId: v.id("members"),
+    postId: v.optional(v.id("posts")),
+    kind: v.union(
+      v.literal("dm"),
+      v.literal("call"),
+      v.literal("offer"),
+      v.literal("client"),
+      v.literal("speaking"),
+      v.literal("other"),
+    ),
+    note: v.string(),
+    at: v.number(),
+    createdAt: v.number(),
+  })
+    .index("by_member_at", ["memberId", "at"])
+    .index("by_workspace", ["workspaceId"])
+    .index("by_post", ["postId"]),
 
   trackedLinks: defineTable({
     workspaceId: v.id("workspaces"),

@@ -109,7 +109,17 @@ function ConnectForm({
   );
 }
 
-export function ConnectorsCard({ workspaceId }: { workspaceId: Id<"workspaces"> }) {
+export function ConnectorsCard({
+  workspaceId,
+  kinds = [...CONNECTOR_KINDS],
+  title = "More sources",
+  description = "Read-only connections an owner chooses. Each scan reads the last 14 days. The model only reads what these return. It cannot call them.",
+}: {
+  workspaceId: Id<"workspaces">;
+  kinds?: ConnectorKind[];
+  title?: string;
+  description?: string;
+}) {
   const data = useQuery(api.connectors.list, { workspaceId });
   const syncNow = useAction(api.connectors.syncNow);
   const setEnabled = useMutation(api.connectors.setEnabled);
@@ -121,19 +131,16 @@ export function ConnectorsCard({ workspaceId }: { workspaceId: Id<"workspaces"> 
   return (
     <Card className="flex flex-col gap-4 p-5">
       <div>
-        <h2 className="text-[16px] font-medium">More sources</h2>
-        <p className="text-[13px] text-muted">
-          Read-only connections an owner chooses. Each scan reads the last 14 days. The model only reads what these return. It
-          cannot call them.
-        </p>
+        <h2 className="text-[16px] font-medium">{title}</h2>
+        <p className="text-[13px] text-muted">{description}</p>
       </div>
       {data === undefined ? (
         <SkeletonList label="Loading sources" rows={2} compact />
       ) : (
         <>
-          {data.connected.length > 0 && (
+          {data.connected.some((source) => kinds.includes(source.kind)) && (
             <ul className="flex flex-col gap-2">
-              {data.connected.map((source) => {
+              {data.connected.filter((source) => kinds.includes(source.kind)).map((source) => {
                 const info = CONNECTORS[source.kind];
                 const Icon = ICONS[source.kind];
                 const detail = Object.values(source.settings).filter(Boolean).join(" · ");
@@ -190,7 +197,7 @@ export function ConnectorsCard({ workspaceId }: { workspaceId: Id<"workspaces"> 
               <ConnectForm workspaceId={workspaceId} kind={adding} driveReader={data.driveReader} onDone={() => setAdding(null)} />
             ) : (
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {CONNECTOR_KINDS.filter((kind) => kind !== "gdrive" || data.driveReader).map((kind) => {
+                {kinds.filter((kind) => kind !== "gdrive" || data.driveReader).map((kind) => {
                   const Icon = ICONS[kind];
                   const info = CONNECTORS[kind];
                   return (
@@ -210,7 +217,7 @@ export function ConnectorsCard({ workspaceId }: { workspaceId: Id<"workspaces"> 
                 })}
               </div>
             ))}
-          {!data.canEdit && data.connected.length === 0 && <p className="text-[13px] text-muted">Ask a workspace owner to connect more sources.</p>}
+          {!data.canEdit && !data.connected.some((source) => kinds.includes(source.kind)) && <p className="text-[13px] text-muted">Ask a workspace owner to connect more sources.</p>}
         </>
       )}
     </Card>

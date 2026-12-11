@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  Building2,
   Check,
   FileText,
   GitPullRequest,
@@ -105,37 +104,32 @@ const Caret = () => <span className="otp-caret ml-px inline-block h-[1.05em] w-[
 
 /* ------------------------------------------------------------------------ */
 
-/** Hero: a Slack message becomes a moment, and the moment becomes a draft. */
+/** Hero: one person's merged PR becomes a moment with its proof, then a post in their voice with the claim check visible. */
 export function HeroVignette() {
   return (
-    <Stage label="A Slack message about a customer result becomes a moment with its quote, then a LinkedIn draft being written in the engineer's voice">
+    <Stage label="A merged pull request becomes a moment with its quote, then a LinkedIn draft in your voice, with two claims checked and one unsupported claim flagged">
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)_minmax(0,1.25fr)] lg:items-center">
         <div className="flex flex-col gap-3 lg:-translate-y-6">
-          <Step>Read from Slack</Step>
+          <Step>Read from GitHub</Step>
           <Panel>
-            <div className="flex items-center gap-1.5 border-b border-line px-4 py-2 text-[12px] font-medium text-ink">
-              <Hash size={12} strokeWidth={2} /> customers
+            <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
+              <GitPullRequest size={14} strokeWidth={1.75} className="shrink-0 text-[#8250df]" />
+              <p className="min-w-0 flex-1 truncate text-[12px] font-medium text-ink">#1287 Lazy-load crypto, parse config at build time</p>
+              <Tag tone="plain">Merged</Tag>
             </div>
-            <div className="flex gap-2.5 px-4 py-3">
-              <Avatar initials="KO" tone="lime" size={28} />
-              <div className="min-w-0">
-                <p className="text-[12px]">
-                  <span className="font-medium text-ink">Kemi Okafor</span> <span className="text-muted">10:42 AM</span>
-                </p>
-                <p className="mt-0.5 text-[13px] leading-relaxed text-body">
-                  Call with Northwind just now. They moved everything off polling onto our webhooks. Delivery went from ~30s to{" "}
-                  <mark className="rounded-[3px] bg-accent-soft px-0.5 text-ink">under 2s</mark>.
-                </p>
-                <p className="mt-1.5 text-[11px] font-medium text-sky-deep">4 replies</p>
-              </div>
+            <div className="flex flex-col gap-2 px-4 py-3 text-[12px] leading-relaxed text-body">
+              <p>Cold starts were slow because we loaded crypto and parsed config on every boot.</p>
+              <p>
+                Measured over 2,000 invocations in staging:{" "}
+                <mark className="rounded-[3px] bg-accent-soft px-0.5 text-ink">p50 cold start went from 1.4s to 380ms</mark>.
+              </p>
             </div>
           </Panel>
           <Panel className="flex items-center gap-2.5 px-4 py-2.5">
-            <GitPullRequest size={14} strokeWidth={1.75} className="shrink-0 text-[#8250df]" />
+            <Mic size={14} strokeWidth={1.75} className="shrink-0 text-accent-deep" />
             <p className="min-w-0 truncate text-[12px] text-body">
-              <span className="font-medium text-ink">#482</span> Retry webhooks with backoff
+              <span className="font-medium text-ink">Voice note</span> · 1:48 about why it mattered
             </p>
-            <Tag tone="plain">Merged</Tag>
           </Panel>
         </div>
 
@@ -144,54 +138,49 @@ export function HeroVignette() {
           <Panel className="flex flex-col gap-3 p-4">
             <div className="flex items-center gap-1.5">
               <Tag>measured</Tag>
-              <Tag tone="plain">Kemi</Tag>
+              <span className="ml-auto text-[11px] text-muted">Fits your goal · 88</span>
             </div>
-            <p className="text-[14px] leading-snug font-medium text-ink">Northwind cut delivery time from 30 seconds to under 2 after moving to webhooks</p>
-            <Quote source="#customers · Kemi Okafor">“Delivery went from ~30s to under 2s”</Quote>
-            <div className="flex gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-[6px] bg-accent px-2 py-1 text-[11px] font-medium text-white">LinkedIn post</span>
-              <span className="inline-flex items-center gap-1 rounded-[6px] border border-line px-2 py-1 text-[11px] font-medium text-ink">
-                <Building2 size={11} strokeWidth={1.75} /> Company page
-              </span>
-            </div>
+            <p className="text-[14px] leading-snug font-medium text-ink">Cold starts went from 1.4 seconds to 380 ms</p>
+            <Quote source="PR #1287 · you">“p50 cold start went from 1.4s to 380ms”</Quote>
+            <Quote source="PR #1287 · you">“Measured over 2,000 invocations in staging”</Quote>
           </Panel>
         </div>
 
         <div className="flex flex-col gap-3">
-          <Step live>Drafting in Kemi’s voice</Step>
+          <Step live>Drafting in your voice</Step>
           <Panel>
             <div className="flex items-center gap-2.5 border-b border-line px-4 py-2.5">
-              <Avatar initials="KO" tone="lime" size={28} />
+              <Avatar initials="You" tone="lime" size={28} />
               <div className="min-w-0 flex-1">
-                <p className="text-[12px] font-medium text-ink">Kemi Okafor</p>
-                <p className="text-[11px] text-muted">Solutions engineer · Draft</p>
+                <p className="text-[12px] font-medium text-ink">Your post</p>
+                <p className="text-[11px] text-muted">LinkedIn · Draft</p>
               </div>
-              <div className="flex rounded-[6px] bg-fill p-0.5 text-[11px]">
-                <span className="rounded-[4px] bg-surface px-1.5 py-0.5 font-medium text-ink shadow-sm">Hook 1</span>
-                <span className="px-1.5 py-0.5 text-muted">2</span>
-                <span className="px-1.5 py-0.5 text-muted">3</span>
-              </div>
+              <Tag tone="danger">1 flag</Tag>
             </div>
             <div className="flex flex-col gap-2.5 px-4 py-3 text-[13px] leading-relaxed text-ink">
-              <p>Northwind stopped polling our API last month.</p>
+              <p>Our edge worker spent most of its cold start not running our code.</p>
               <p>
-                Their deliveries now land in{" "}
-                <span className="rounded-[3px] bg-lime/70 px-0.5">under 2 seconds instead of 30</span>. Their ops team noticed before we told
-                them.
+                Two changes took it{" "}
+                <span className="rounded-[3px] bg-lime/70 px-0.5">from 1.4 seconds to 380 ms</span>, measured over{" "}
+                <span className="rounded-[3px] bg-lime/70 px-0.5">2,000 invocations</span>.
               </p>
               <p>
-                What actually changed<Caret />
+                <span className="underline decoration-danger decoration-wavy decoration-1 underline-offset-4">Users noticed the next day</span>
+                <Caret />
               </p>
             </div>
             <div className="flex flex-wrap gap-1.5 px-4 pb-3">
               <Tag tone="lime">
-                <Check size={10} strokeWidth={2.5} /> 30s to under 2s
+                <Check size={10} strokeWidth={2.5} /> 1.4s to 380 ms
               </Tag>
               <Tag tone="lime">
-                <Check size={10} strokeWidth={2.5} /> Moved to webhooks
+                <Check size={10} strokeWidth={2.5} /> 2,000 invocations
+              </Tag>
+              <Tag tone="danger">
+                <X size={10} strokeWidth={2.5} /> No source says users noticed
               </Tag>
             </div>
-            <Working label="Writing · 2 claims checked" />
+            <Working label="Checking claims against the PR" />
           </Panel>
         </div>
       </div>
@@ -202,15 +191,15 @@ export function HeroVignette() {
 /* ------------------------------------------------------------------------ */
 
 const SOURCES = [
-  { icon: <Hash size={12} strokeWidth={2} />, name: "#eng", text: "Go SDK 1.0 is out, zero deps outside stdlib" },
-  { icon: <GitPullRequest size={12} strokeWidth={1.75} />, name: "PR #511", text: "Release go-sdk v1.0.0" },
-  { icon: <Check size={12} strokeWidth={2} />, name: "WEB-214", text: "Publish Go SDK docs · Done" },
-  { icon: <FileText size={12} strokeWidth={1.75} />, name: "Changelog", text: "v2.8: Go SDK, event replay" },
+  { icon: <GitPullRequest size={12} strokeWidth={1.75} />, name: "PR #1301", text: "Generate the idempotency key before the call" },
+  { icon: <Check size={12} strokeWidth={2} />, name: "PAY-418", text: "Refund duplicate charges · Done" },
+  { icon: <FileText size={12} strokeWidth={1.75} />, name: "Notion", text: "Postmortem: duplicate charges, 3 Dec" },
+  { icon: <Mic size={12} strokeWidth={1.75} />, name: "Voice note", text: "What I check first in retry code now" },
 ];
 
 function MomentsVignette() {
   return (
-    <Stage label="Four sources are read and become one moment, with its quote kept and an unsupported number removed">
+    <Stage label="A pull request, a Linear issue, a postmortem and a voice note become one moment, with its quote kept and an unsupported claim removed">
       <div className="flex flex-col gap-4">
         <Panel className="divide-y divide-line">
           {SOURCES.map((source) => (
@@ -227,16 +216,15 @@ function MomentsVignette() {
         </div>
         <Panel className="flex flex-col gap-3 p-4 md:ml-10">
           <div className="flex items-center gap-1.5">
-            <Tag>shipped</Tag>
-            <Tag tone="plain">Kemi</Tag>
+            <Tag>lesson</Tag>
             <span className="ml-auto text-[11px] text-muted">4 sources</span>
           </div>
-          <p className="text-[15px] font-medium text-ink">Go SDK 1.0 ships with zero dependencies outside the standard library</p>
-          <Quote source="#eng · Kemi Okafor">“Go SDK 1.0, written by Kemi over three weekends. Zero dependencies outside the standard library”</Quote>
+          <p className="text-[15px] font-medium text-ink">Duplicate charges came from creating the idempotency key too late</p>
+          <Quote source="Notion · Postmortem">“the idempotency key was generated after the network call, so the retry got a new key”</Quote>
           <div className="flex items-start gap-2 rounded-[8px] bg-danger-soft px-3 py-2 text-[12px] text-danger">
             <X size={13} strokeWidth={2} className="mt-0.5 shrink-0" />
             <span>
-              Removed <span className="line-through">“10x faster integrations”</span>. No source says this.
+              Removed <span className="line-through">“zero payment bugs since”</span>. No source says this.
             </span>
           </div>
         </Panel>
@@ -252,9 +240,9 @@ function DraftVignette() {
     <Stage tone="sky" label="A draft with one claim linked to its source quote and one unsupported claim flagged for removal">
       <Panel className="relative">
         <div className="flex items-center gap-2.5 border-b border-line px-4 py-2.5">
-          <Avatar initials="SJ" tone="sky" size={28} />
+          <Avatar initials="You" tone="sky" size={28} />
           <div className="min-w-0 flex-1">
-            <p className="text-[12px] font-medium text-ink">Shola Jegede</p>
+            <p className="text-[12px] font-medium text-ink">Your post</p>
             <p className="text-[11px] text-muted">Draft · 1 claim needs a source</p>
           </div>
           <Tag tone="danger">1 flag</Tag>
@@ -269,7 +257,7 @@ function DraftVignette() {
             <p className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-lime-ink">
               <Check size={11} strokeWidth={2.5} /> Supported by
             </p>
-            <Quote source="Changelog draft: v2.8 · Shola Jegede">“Searches that end in no click dropped from 31% to 12% in the week after the rename”</Quote>
+            <Quote source="Google Doc: Search rename results · you">“Searches that end in no click dropped from 31% to 12% in the week after the rename”</Quote>
           </div>
           <p>
             Clear labels{" "}
@@ -293,7 +281,7 @@ const WAVE = [6, 14, 9, 20, 12, 24, 16, 8, 18, 11, 22, 7, 15, 10, 19, 13, 6, 17,
 
 function VoiceVignette() {
   return (
-    <Stage tone="butter" label="A voice note, a tweet screenshot, and a blog link update a person's voice profile">
+    <Stage tone="butter" label="A voice note, a screenshot of a post, and a blog link update your voice profile">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-center">
         <div className="flex flex-col gap-2.5">
           <Panel className="flex items-center gap-3 px-3.5 py-3">
@@ -313,7 +301,7 @@ function VoiceVignette() {
             </span>
             <div className="min-w-0">
               <p className="text-[11px] text-muted">Tweet screenshot · text found</p>
-              <p className="mt-0.5 text-[12px] leading-snug text-ink">“Shipped the Go SDK. No deps. Three weekends. Worth it.”</p>
+              <p className="mt-0.5 text-[12px] leading-snug text-ink">“The fix was two lines. Finding them took two days.”</p>
             </div>
           </Panel>
           <Panel className="flex items-center gap-3 px-3.5 py-3">
@@ -321,15 +309,15 @@ function VoiceVignette() {
               <Link2 size={13} strokeWidth={1.75} />
             </span>
             <div className="min-w-0">
-              <p className="truncate text-[12px] font-medium text-ink">Why our SDK has no dependencies</p>
-              <p className="truncate text-[11px] text-muted">kemi.dev · Article</p>
+              <p className="truncate text-[12px] font-medium text-ink">Notes on retries I wish I had read earlier</p>
+              <p className="truncate text-[11px] text-muted">Your blog · Article</p>
             </div>
           </Panel>
         </div>
         <Panel>
           <div className="flex items-center gap-2.5 border-b border-line px-4 py-2.5">
-            <Avatar initials="KO" tone="lime" size={28} />
-            <p className="flex-1 text-[12px] font-medium text-ink">Kemi’s voice</p>
+            <Avatar initials="You" tone="lime" size={28} />
+            <p className="flex-1 text-[12px] font-medium text-ink">Your voice</p>
             <span className="font-mono text-[11px] text-muted">v4 · just now</span>
           </div>
           <ul className="flex flex-col gap-2 px-4 py-3 text-[12px] leading-snug text-body">
@@ -340,11 +328,11 @@ function VoiceVignette() {
               <span className="text-faint">·</span> Short sentences. Often fragments.
             </li>
             <li className="-mx-2 flex gap-2 rounded-[6px] bg-accent-soft px-2 py-1.5 text-ink">
-              <span className="text-accent-deep">+</span> Says how long it took, in weekends
+              <span className="text-accent-deep">+</span> Says how long the hunt took, not only the fix
               <span className="ml-auto shrink-0 text-[10px] font-medium text-accent-deep">from voice note</span>
             </li>
             <li className="flex gap-2">
-              <span className="text-faint">·</span> Credits the team by first name
+              <span className="text-faint">·</span> Ends on one rule, never a question
             </li>
           </ul>
           <div className="flex flex-wrap items-center gap-1.5 border-t border-line px-4 py-2.5">
@@ -360,22 +348,22 @@ function VoiceVignette() {
 
 /* ------------------------------------------------------------------------ */
 
-const WEEK: { day: string; posts: { who: string; tone: keyof typeof AVATAR; title: string; state: "posted" | "scheduled" | "company" | "live" }[] }[] = [
-  { day: "Mon 12", posts: [{ who: "SJ", tone: "sky", title: "One rename, 31% to 12%", state: "posted" }] },
-  { day: "Tue 13", posts: [{ who: "TA", tone: "butter", title: "Event replay is live", state: "posted" }, { who: "R", tone: "ink", title: "v2.8 is out", state: "company" }] },
-  { day: "Wed 14", posts: [{ who: "KO", tone: "lime", title: "Go SDK, no deps", state: "live" }] },
-  { day: "Thu 15", posts: [{ who: "AO", tone: "accent", title: "Northwind and webhooks", state: "scheduled" }] },
-  { day: "Fri 16", posts: [{ who: "R", tone: "ink", title: "Week in review", state: "company" }] },
+const WEEK: { day: string; posts: { title: string; state: "posted" | "scheduled" | "live" }[] }[] = [
+  { day: "Mon 7", posts: [{ title: "Every cron job is a question", state: "posted" }] },
+  { day: "Tue 8", posts: [] },
+  { day: "Wed 9", posts: [{ title: "1.4s to 380 ms", state: "live" }] },
+  { day: "Thu 10", posts: [] },
+  { day: "Fri 11", posts: [{ title: "Two lines, 19 refunds", state: "scheduled" }] },
 ];
 
 function CalendarVignette() {
   return (
-    <Stage label="A week of scheduled posts, with one publishing to LinkedIn right now">
+    <Stage label="Your week of posts, with one publishing to LinkedIn right now">
       <div className="flex flex-col gap-4">
         <Panel className="overflow-hidden">
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-            <p className="text-[12px] font-medium text-ink">Week of 12 Oct</p>
-            <span className="text-[11px] text-muted">5 of 6 planned</span>
+            <p className="text-[12px] font-medium text-ink">Your week</p>
+            <span className="text-[11px] text-muted">3 posts planned</span>
           </div>
           <div className="grid grid-cols-5 divide-x divide-line [&>*]:min-w-0">
             {WEEK.map((col) => (
@@ -385,19 +373,10 @@ function CalendarVignette() {
                   <div
                     key={post.title}
                     className={`flex flex-col gap-1 rounded-[6px] px-1.5 py-1.5 text-[10px] leading-tight sm:text-[11px] ${
-                      post.state === "live"
-                        ? "bg-accent-soft ring-1 ring-accent"
-                        : post.state === "company"
-                          ? "bg-sky/70"
-                          : post.state === "posted"
-                            ? "bg-fill"
-                            : "border border-dashed border-ink/25"
+                      post.state === "live" ? "bg-accent-soft ring-1 ring-accent" : post.state === "posted" ? "bg-fill" : "border border-dashed border-ink/25"
                     }`}
                   >
-                    <span className="flex items-center gap-1">
-                      <Avatar initials={post.who} tone={post.tone} size={16} />
-                      {post.state === "posted" && <Check size={10} strokeWidth={2.5} className="text-lime-ink" />}
-                    </span>
+                    {post.state === "posted" && <Check size={10} strokeWidth={2.5} className="text-lime-ink" />}
                     <span className="line-clamp-2 text-ink">{post.title}</span>
                   </div>
                 ))}
@@ -407,10 +386,10 @@ function CalendarVignette() {
         </Panel>
         <Panel className="md:ml-auto md:w-[78%]">
           <div className="flex items-center gap-2.5 px-4 py-3">
-            <Avatar initials="KO" tone="lime" size={28} />
+            <Avatar initials="You" tone="lime" size={28} />
             <div className="min-w-0 flex-1">
               <p className="text-[12px] font-medium text-ink">Publishing to LinkedIn</p>
-              <p className="truncate text-[11px] text-muted">Shipped the Go SDK. No dependencies. Three weekends…</p>
+              <p className="truncate text-[11px] text-muted">Our edge worker spent most of its cold start not running our code…</p>
             </div>
             <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-[#0a66c2] text-white">
               <Send size={12} strokeWidth={2} />
@@ -485,12 +464,64 @@ function RecapVignette() {
 
 /* ------------------------------------------------------------------------ */
 
+const RESULTS = [
+  { title: "Two lines, 19 refunds", clicks: 141, outcomes: ["DM", "Call", "Invite to speak"] },
+  { title: "Our retries gave up too early", clicks: 64, outcomes: [] },
+  { title: "1.4s to 380 ms", clicks: 47, outcomes: ["DM"] },
+];
+
+function ResultsVignette() {
+  return (
+    <Stage tone="sky" label="Your results: clicks on each post from its tracked link, and the DMs, calls and invites you logged against each post">
+      <Panel>
+        <div className="grid grid-cols-3 gap-px border-b border-line bg-line">
+          {[
+            { label: "Posts", value: "4" },
+            { label: "Link clicks", value: "270" },
+            { label: "Things it brought", value: "4" },
+          ].map((stat) => (
+            <div key={stat.label} className="bg-surface px-4 py-3">
+              <p className="text-[11px] text-muted">{stat.label}</p>
+              <p className="mt-0.5 text-[22px] tracking-[-0.02em] text-ink">{stat.value}</p>
+            </div>
+          ))}
+        </div>
+        <ul>
+          {RESULTS.map((row) => (
+            <li key={row.title} className="flex items-center gap-3 border-t border-line px-4 py-3 first:border-t-0">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-medium text-ink">{row.title}</p>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {row.outcomes.length ? row.outcomes.map((label) => <Tag key={label}>{label}</Tag>) : <span className="text-[11px] text-muted">Nothing logged yet</span>}
+                </div>
+              </div>
+              <span className="shrink-0 text-[12px] text-muted">
+                <span className="font-medium text-ink">{row.clicks}</span> clicks
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="flex items-start gap-2.5 border-t border-line bg-accent-soft/40 px-4 py-3">
+          <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-[10px] font-medium text-white">DM</span>
+          <p className="min-w-0 text-[12px] leading-relaxed text-ink">
+            “An engineering manager at a payments startup asked how we test retry logic”
+            <span className="mt-0.5 block text-[11px] text-muted">Logged 2 days after “Two lines, 19 refunds”</span>
+          </p>
+        </div>
+      </Panel>
+    </Stage>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+
 const TOUR_VIGNETTES = {
   moments: MomentsVignette,
   draft: DraftVignette,
   voice: VoiceVignette,
   calendar: CalendarVignette,
   recap: RecapVignette,
+  results: ResultsVignette,
 } as const;
 
 export type VignetteName = keyof typeof TOUR_VIGNETTES;

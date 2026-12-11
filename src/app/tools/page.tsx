@@ -124,7 +124,7 @@ export default function Tools() {
           Everything here runs in your browser. Nothing you add is sent to us.
         </div>
       </Container>
-      <FinalCta title="Tools help one person. opentopost helps the whole team post." body="It turns the work your team already does into LinkedIn posts, written in each person's own voice." />
+      <FinalCta title="These tools help with one post. opentopost finds the next one." body="It reads the work you already do and writes LinkedIn posts in your voice, with every claim linked to its source." />
     </MarketingShell>
   );
 }

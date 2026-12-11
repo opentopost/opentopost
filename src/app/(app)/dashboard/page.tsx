@@ -1,7 +1,7 @@
 "use client";
 
 import { useAction, useMutation, useQuery } from "convex/react";
-import { Check, Cpu, Lightbulb, PenLine, PlayCircle, Send, Sparkles, Users } from "lucide-react";
+import { Check, Cpu, Lightbulb, PenLine, PlayCircle, Send, Sparkles, Target, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -13,6 +13,7 @@ import { tourSeen, WelcomeTour } from "@/components/welcome-tour";
 import { YourWeek } from "@/components/your-week";
 import { useWorkspace } from "@/components/workspace";
 import { errorMessage } from "@/lib/format";
+import { SKIP_GOAL_KEY } from "@/lib/onboarding";
 import { PROVIDER_INFO, TASKS, TASK_INFO, type Provider } from "@/lib/providers";
 import { isManager } from "@/lib/roles";
 
@@ -54,7 +55,7 @@ function SetupStep({ step, current }: { step: Step; current: boolean }) {
 
 export default function Dashboard() {
   const router = useRouter();
-  const { workspace, member } = useWorkspace();
+  const { workspace, member, solo } = useWorkspace();
   const manager = isManager(member.role);
   const models = useQuery(api.modelConfig.forWorkspace, { workspaceId: workspace._id });
   const voice = useQuery(api.voice.mine, { workspaceId: workspace._id });
@@ -74,6 +75,16 @@ export default function Dashboard() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tour, setTour] = useState(false);
+
+  useEffect(() => {
+    // Someone new who works alone answers the goal question before anything else.
+    if (!solo || member.goal || workspace.demo || sources === undefined || sources.sourceCount > 0) return;
+    let skipped = false;
+    try {
+      skipped = sessionStorage.getItem(SKIP_GOAL_KEY) === "1";
+    } catch {}
+    if (!skipped) router.replace("/onboarding");
+  }, [solo, member.goal, workspace.demo, sources, router]);
 
   useEffect(() => {
     // Show the tour once, on the first visit, after the first render.
@@ -100,14 +111,32 @@ export default function Dashboard() {
   const provider = workspace.defaultProvider as Provider | null;
   const firstName = member.name.split(" ")[0];
   const voiceReady = (voice?.readyCount ?? 0) >= (voice?.minSamples ?? 3);
-  const hasSource = Boolean(github?.connected || slack?.connected || (sources?.notes.length ?? 0) > 0);
+  const hasSource = Boolean(github?.connected || slack?.connected || (sources?.notes.length ?? 0) > 0 || (sources?.sourceCount ?? 0) > 0);
   const scanning = run?.status === "running";
   const top = moments?.[0];
   const hasDraft = (drafts?.length ?? 0) > 0;
   const teamSize = members?.members.length ?? 1;
-  const delivered = Boolean(linkedin?.connected && slack?.connected);
+  const delivered = solo ? Boolean(linkedin?.connected) : Boolean(linkedin?.connected && slack?.connected);
 
   const steps: Step[] = [];
+  steps.push({
+    key: "goal",
+    title: "Say what your posts are for",
+    body: member.goal ? (
+      <>
+        Known for <span className="text-ink">{member.goal.knownFor}</span>, reaching <span className="text-ink">{member.goal.audience}</span>.
+      </>
+    ) : (
+      "What you want to be known for and who you want to reach. Ideas are ranked by it."
+    ),
+    icon: <Target size={14} strokeWidth={1.75} />,
+    done: Boolean(member.goal),
+    action: (
+      <Link href="/onboarding" className={buttonClass(member.goal ? "secondary" : "primary")}>
+        {member.goal ? "Edit" : "Answer"}
+      </Link>
+    ),
+  });
   if (!workspace.modelReady) {
     steps.push({
       key: "model",
@@ -126,7 +155,7 @@ export default function Dashboard() {
   }
   steps.push({
     key: "source",
-    title: "Connect where your team works",
+    title: solo ? "Connect where you work" : "Connect where your team works",
     body: hasSource
       ? [
           github?.connected && `GitHub (${github.repos.length} ${github.repos.length === 1 ? "repo" : "repos"})`,
@@ -136,7 +165,9 @@ export default function Dashboard() {
           .filter(Boolean)
           .join(", ") + " connected."
       : manager
-        ? "Connect GitHub so opentopost can read what you shipped. No GitHub? Paste this week's notes."
+        ? solo
+          ? "GitHub, Linear, Notion, Google Docs, or a two-minute voice note about your week. Connect two or three if you can."
+          : "Connect GitHub so opentopost can read what you shipped. No GitHub? Paste this week's notes."
         : "Your workspace owner connects GitHub, Slack or notes. Moments show up here after that.",
     icon: <GitHubLogo size={14} />,
     done: hasSource,
@@ -152,7 +183,7 @@ export default function Dashboard() {
           </Button>
         )}
         <Link href="/sources" className={buttonClass("secondary")}>
-          Paste notes
+          {solo ? "More sources" : "Paste notes"}
         </Link>
       </>
     ),
@@ -229,10 +260,14 @@ export default function Dashboard() {
   });
   steps.push({
     key: "deliver",
-    title: "Approve in Slack, post to LinkedIn",
-    body: delivered
-      ? "Drafts come to you in Slack and post to your LinkedIn."
-      : "Drafts come to you by Slack DM, and approved posts go out on LinkedIn.",
+    title: solo ? "Post to LinkedIn on schedule" : "Approve in Slack, post to LinkedIn",
+    body: solo
+      ? delivered
+        ? "Approved posts go out on your LinkedIn at the time you pick."
+        : "Connect LinkedIn and approved posts go out on their own, each with a tracked link."
+      : delivered
+        ? "Drafts come to you in Slack and post to your LinkedIn."
+        : "Drafts come to you by Slack DM, and approved posts go out on LinkedIn.",
     icon: <Send size={14} strokeWidth={1.75} />,
     done: delivered,
     optional: true,
@@ -243,7 +278,7 @@ export default function Dashboard() {
             {busy === "linkedin" ? <Spinner /> : <LinkedInLogo size={14} />} Connect LinkedIn
           </Button>
         )}
-        {!slack?.connected && slack?.available && manager && (
+        {!solo && !slack?.connected && slack?.available && manager && (
           <Button variant="secondary" onClick={() => go("slack", startSlack)} disabled={busy !== null}>
             {busy === "slack" ? <Spinner /> : <SlackLogo size={14} />} Connect Slack
           </Button>
@@ -251,7 +286,7 @@ export default function Dashboard() {
       </>
     ),
   });
-  if (manager) {
+  if (manager && !solo) {
     steps.push({
       key: "team",
       title: "Invite your team",
@@ -276,8 +311,8 @@ export default function Dashboard() {
       <WelcomeTour open={tour} onClose={() => setTour(false)} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-[24px] font-medium tracking-[-0.02em]">Welcome, {firstName}</h1>
-          <p className="text-[14px] text-muted">{workspace.name}</p>
+          <h1 className="text-[24px] font-medium tracking-[-0.02em]">{workspace.demo ? "Your week" : `Welcome, ${firstName}`}</h1>
+          <p className="text-[14px] text-muted">{solo ? (member.goal ? `Building: ${member.goal.knownFor}` : "Your posts, from your own work") : workspace.name}</p>
         </div>
         <Button variant="ghost" onClick={() => setTour(true)}>
           <PlayCircle size={14} strokeWidth={1.75} /> Take the tour

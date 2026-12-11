@@ -47,10 +47,12 @@ import type * as lib_personal from "../lib/personal.js";
 import type * as lib_plan from "../lib/plan.js";
 import type * as lib_planLimits from "../lib/planLimits.js";
 import type * as lib_providers from "../lib/providers.js";
+import type * as lib_results from "../lib/results.js";
 import type * as lib_safeFetch from "../lib/safeFetch.js";
 import type * as lib_style from "../lib/style.js";
 import type * as lib_tools from "../lib/tools.js";
 import type * as lib_week from "../lib/week.js";
+import type * as lib_weflayr from "../lib/weflayr.js";
 import type * as lib_xConversions from "../lib/xConversions.js";
 import type * as linkedin from "../linkedin.js";
 import type * as links from "../links.js";
@@ -60,6 +62,7 @@ import type * as members from "../members.js";
 import type * as modelConfig from "../modelConfig.js";
 import type * as moments from "../moments.js";
 import type * as oauth from "../oauth.js";
+import type * as outcomes from "../outcomes.js";
 import type * as personal from "../personal.js";
 import type * as recaps from "../recaps.js";
 import type * as rules from "../rules.js";
@@ -68,7 +71,9 @@ import type * as secrets from "../secrets.js";
 import type * as slack from "../slack.js";
 import type * as sources from "../sources.js";
 import type * as voice from "../voice.js";
+import type * as voiceNotes from "../voiceNotes.js";
 import type * as webhooks from "../webhooks.js";
+import type * as weflayr from "../weflayr.js";
 import type * as workspaces from "../workspaces.js";
 
 import type {
@@ -117,10 +122,12 @@ declare const fullApi: ApiFromModules<{
   "lib/plan": typeof lib_plan;
   "lib/planLimits": typeof lib_planLimits;
   "lib/providers": typeof lib_providers;
+  "lib/results": typeof lib_results;
   "lib/safeFetch": typeof lib_safeFetch;
   "lib/style": typeof lib_style;
   "lib/tools": typeof lib_tools;
   "lib/week": typeof lib_week;
+  "lib/weflayr": typeof lib_weflayr;
   "lib/xConversions": typeof lib_xConversions;
   linkedin: typeof linkedin;
   links: typeof links;
@@ -130,6 +137,7 @@ declare const fullApi: ApiFromModules<{
   modelConfig: typeof modelConfig;
   moments: typeof moments;
   oauth: typeof oauth;
+  outcomes: typeof outcomes;
   personal: typeof personal;
   recaps: typeof recaps;
   rules: typeof rules;
@@ -138,7 +146,9 @@ declare const fullApi: ApiFromModules<{
   slack: typeof slack;
   sources: typeof sources;
   voice: typeof voice;
+  voiceNotes: typeof voiceNotes;
   webhooks: typeof webhooks;
+  weflayr: typeof weflayr;
   workspaces: typeof workspaces;
 }>;
 
@@ -170,4 +180,5 @@ export declare const internal: FilterApi<
 
 export declare const components: {
   convexKindeBilling: import("convex-kinde-billing/_generated/component.js").ComponentApi<"convexKindeBilling">;
+  weflayr: import("convex-weflayr/_generated/component.js").ComponentApi<"weflayr">;
 };

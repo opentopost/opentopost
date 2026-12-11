@@ -79,6 +79,12 @@ const BATCHES: Batch[] = [
   async (ctx, id) => ids(await ctx.db.query("distributionAudits").withIndex("by_workspace", (q) => q.eq("workspaceId", id)).take(BATCH)),
   async (ctx, id) => ids(await ctx.db.query("crmConnections").withIndex("by_workspace", (q) => q.eq("workspaceId", id)).take(BATCH)),
   async (ctx, id) => ids(await ctx.db.query("planRequests").withIndex("by_workspace", (q) => q.eq("workspaceId", id)).take(BATCH)),
+  async (ctx, id) => ids(await ctx.db.query("outcomes").withIndex("by_workspace", (q) => q.eq("workspaceId", id)).take(BATCH)),
+  async (ctx, id) => {
+    const notes = await ctx.db.query("voiceNotes").withIndex("by_workspace", (q) => q.eq("workspaceId", id)).take(BATCH);
+    for (const note of notes) if (note.storageId) await ctx.storage.delete(note.storageId);
+    return ids(notes);
+  },
 ];
 
 export const purgeWorkspace = internalMutation({

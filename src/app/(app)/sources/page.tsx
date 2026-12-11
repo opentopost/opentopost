@@ -2,7 +2,7 @@
 
 import { isManager } from "@/lib/roles";
 import { useMutation, useQuery } from "convex/react";
-import { ExternalLink, FileText, Trash2 } from "lucide-react";
+import { ChevronDown, ExternalLink, FileText, Mic, Trash2 } from "lucide-react";
 import { ConnectorsCard } from "@/components/connectors-card";
 import { GitHubCard } from "@/components/github-card";
 import { McpCard } from "@/components/mcp-card";
@@ -13,10 +13,14 @@ import { Button, Card, EmptyState, inputClass, Notice, PageHeader, Spinner, text
 import { useWorkspace } from "@/components/workspace";
 import { errorMessage, timeAgo } from "@/lib/format";
 import { SkeletonList } from "@/components/loader";
+import { VoiceNote } from "@/components/voice-note";
 
 
 export default function SourcesPage() {
-  const { workspace, member } = useWorkspace();
+  const { workspace, member, solo } = useWorkspace();
+  const owner = isManager(member.role);
+  const canHear = workspace.hostedMedia || workspace.defaultProvider === "google";
+  const [tab, setTab] = useState<"paste" | "talk">("paste");
   const data = useQuery(api.sources.overview, { workspaceId: workspace._id });
   const addNote = useMutation(api.sources.addNote);
   const removeNote = useMutation(api.sources.removeNote);
@@ -49,67 +53,122 @@ export default function SourcesPage() {
     <div className="mx-auto flex max-w-[880px] flex-col gap-6">
       <PageHeader
         title="Sources"
-        description="opentopost finds post ideas in the work you add here. Each scan reads the last 14 days."
+        description={
+          solo
+            ? "Where your work already lives. Each scan reads the last 14 days and finds what is worth a post. Two or three sources give the best ideas."
+            : "opentopost finds post ideas in the work you add here. Each scan reads the last 14 days."
+        }
       />
 
-      <Card className="p-5">
-        <form onSubmit={submit} className="flex flex-col gap-3">
-          <div className="flex items-center gap-2">
-            <FileText size={16} strokeWidth={1.75} />
-            <h2 className="text-[16px] font-medium">Add notes</h2>
+      <GitHubCard workspaceId={workspace._id} owner={owner} />
+
+      {!solo && <SlackCard workspaceId={workspace._id} owner={owner} />}
+
+      <ConnectorsCard
+        workspaceId={workspace._id}
+        kinds={["linear", "notion", "gdrive"]}
+        title="Linear, Notion, and Google Docs"
+        description="Issues you closed, pages you wrote, and docs you shared in the last 14 days. Read-only, and only what you choose to share."
+      />
+
+      <Card className="flex flex-col gap-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-[16px] font-medium">Notes and voice notes</h2>
+            <p className="text-[13px] text-muted">For work that lives in your head, a call, or a tool we do not read.</p>
           </div>
-          <p className="text-[13px] text-muted">
-            Paste meeting notes, a changelog, a customer call summary, a Slack thread, or anything your team did this week.
-          </p>
-          <label htmlFor="note-title" className="sr-only">
-            Title
-          </label>
-          <input
-            id="note-title"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder="Title (optional)"
-            className={inputClass}
-          />
-          <label htmlFor="note-text" className="sr-only">
-            Notes
-          </label>
-          <textarea
-            id="note-text"
-            rows={7}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder="What happened, what you decided, what you learned, and any numbers."
-            className={textareaClass}
-          />
-          <label htmlFor="note-url" className="sr-only">
-            Link
-          </label>
-          <input
-            id="note-url"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-            placeholder="Link to the source (optional)"
-            className={inputClass}
-          />
-          {error && <Notice tone="error">{error}</Notice>}
-          {saved && <Notice tone="ok">Note added. Find ideas when you are ready.</Notice>}
-          <div className="flex justify-end">
-            <Button type="submit" size="md" disabled={pending || text.trim().length < 30}>
-              {pending && <Spinner />}
-              Add note
-            </Button>
+          <div role="tablist" aria-label="Add notes" className="flex rounded-item bg-fill p-0.5">
+            {[
+              { id: "paste" as const, label: "Paste", icon: FileText },
+              { id: "talk" as const, label: "Talk", icon: Mic },
+            ].map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === option.id}
+                onClick={() => setTab(option.id)}
+                className={`flex h-7 items-center gap-1.5 rounded-control px-3 text-[13px] font-medium ${tab === option.id ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"}`}
+              >
+                <option.icon size={13} strokeWidth={1.75} />
+                {option.label}
+              </button>
+            ))}
           </div>
-        </form>
+        </div>
+        {tab === "talk" ? (
+          <VoiceNote workspaceId={workspace._id} canHear={canHear} />
+        ) : (
+          <form onSubmit={submit} className="flex flex-col gap-3">
+            <p className="text-[13px] text-muted">
+              {solo
+                ? "Paste a changelog, meeting notes, a design review, a client update, or anything you did this week."
+                : "Paste meeting notes, a changelog, a customer call summary, a Slack thread, or anything your team did this week."}
+            </p>
+            <label htmlFor="note-title" className="sr-only">
+              Title
+            </label>
+            <input
+              id="note-title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Title (optional)"
+              className={inputClass}
+            />
+            <label htmlFor="note-text" className="sr-only">
+              Notes
+            </label>
+            <textarea
+              id="note-text"
+              rows={7}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder="What happened, what you decided, what you learned, and any numbers."
+              className={textareaClass}
+            />
+            <label htmlFor="note-url" className="sr-only">
+              Link
+            </label>
+            <input
+              id="note-url"
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+              placeholder="Link to the source (optional)"
+              className={inputClass}
+            />
+            {error && <Notice tone="error">{error}</Notice>}
+            {saved && <Notice tone="ok">Note added. It is read on the next scan.</Notice>}
+            <div className="flex justify-end">
+              <Button type="submit" size="md" disabled={pending || text.trim().length < 30}>
+                {pending && <Spinner />}
+                Add note
+              </Button>
+            </div>
+          </form>
+        )}
       </Card>
 
-      <SlackCard workspaceId={workspace._id} owner={isManager(member.role)} />
-
-      <GitHubCard workspaceId={workspace._id} owner={isManager(member.role)} />
-
-      <ConnectorsCard workspaceId={workspace._id} />
-
-      <McpCard workspaceId={workspace._id} />
+      {solo ? (
+        <details className="group flex flex-col gap-4 rounded-card border border-line">
+          <summary className="flex cursor-pointer items-center justify-between px-5 py-3.5">
+            <span>
+              <span className="block text-[15px] font-medium">More sources</span>
+              <span className="block text-[13px] text-muted">Slack, Jira, a changelog feed, support tools, and MCP servers.</span>
+            </span>
+            <ChevronDown size={16} strokeWidth={1.75} className="shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="flex flex-col gap-4 border-t border-line p-4">
+            <SlackCard workspaceId={workspace._id} owner={owner} />
+            <ConnectorsCard workspaceId={workspace._id} kinds={["jira", "rss", "intercom", "zendesk"]} title="Jira, feeds, and support tools" />
+            <McpCard workspaceId={workspace._id} />
+          </div>
+        </details>
+      ) : (
+        <>
+          <ConnectorsCard workspaceId={workspace._id} kinds={["jira", "rss", "intercom", "zendesk"]} />
+          <McpCard workspaceId={workspace._id} />
+        </>
+      )}
 
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">

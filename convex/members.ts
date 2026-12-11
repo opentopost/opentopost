@@ -31,6 +31,28 @@ export const setMySchedule = mutation({
   },
 });
 
+/** What you want to be known for and who you want to reach. The next scan ranks ideas by it. */
+export const setGoal = mutation({
+  args: { workspaceId: v.id("workspaces"), knownFor: v.string(), audience: v.string() },
+  handler: async (ctx, args) => {
+    const me = await requireMember(ctx, args.workspaceId);
+    const knownFor = args.knownFor.trim().replace(/\s+/g, " ");
+    const audience = args.audience.trim().replace(/\s+/g, " ");
+    if (knownFor.length < 3 || audience.length < 3) throw new ConvexError("Answer both questions in a few words.");
+    if (knownFor.length > 200 || audience.length > 200) throw new ConvexError("Keep each answer under 200 characters.");
+    await ctx.db.patch(me._id, { goal: { knownFor, audience, setAt: Date.now() } });
+  },
+});
+
+/** Turns the Friday recap email on or off for yourself. */
+export const setRecapEmail = mutation({
+  args: { workspaceId: v.id("workspaces"), on: v.boolean() },
+  handler: async (ctx, args) => {
+    const me = await requireMember(ctx, args.workspaceId);
+    await ctx.db.patch(me._id, { recapEmail: args.on ? undefined : false });
+  },
+});
+
 async function ownerCount(ctx: MutationCtx, workspaceId: Id<"workspaces">) {
   const members = await ctx.db
     .query("members")
@@ -231,6 +253,19 @@ export const remove = mutation({
       .unique();
     if (profile) await ctx.db.delete(profile._id);
     await deleteVoiceData(ctx, member._id);
+    const outcomes = await ctx.db
+      .query("outcomes")
+      .withIndex("by_member_at", (q) => q.eq("memberId", member._id))
+      .collect();
+    for (const row of outcomes) await ctx.db.delete(row._id);
+    const notes = await ctx.db
+      .query("voiceNotes")
+      .withIndex("by_member", (q) => q.eq("memberId", member._id))
+      .collect();
+    for (const note of notes) {
+      if (note.storageId) await ctx.storage.delete(note.storageId);
+      await ctx.db.delete(note._id);
+    }
     await ctx.db.delete(member._id);
     await ctx.scheduler.runAfter(0, internal.billing.syncSeats, { workspaceId: member.workspaceId });
   },

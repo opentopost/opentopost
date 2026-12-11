@@ -17,7 +17,7 @@ export default function PostCheckerPage() {
         />
         <PostChecker />
       </Container>
-      <FinalCta title="A clean draft is a good start. Now make every post sound like its author." body="opentopost writes each post in the author's own voice and runs this check on every draft." />
+      <FinalCta title="A clean draft is a good start. Now write the next one from your own work." body="opentopost writes posts in your voice from what you shipped, and runs this check on every draft." />
     </MarketingShell>
   );
 }

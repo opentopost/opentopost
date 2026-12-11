@@ -17,7 +17,7 @@ export default function PostPreviewPage() {
         />
         <PostPreview />
       </Container>
-      <FinalCta title="You saw the first lines. Now give your whole team something to post." body="opentopost turns the work your team already does into LinkedIn posts, written in each person's own voice." />
+      <FinalCta title="You saw the first lines. Now find something worth posting." body="opentopost reads the work you already do and writes LinkedIn posts in your voice, with every claim linked to its source." />
     </MarketingShell>
   );
 }

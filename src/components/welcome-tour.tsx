@@ -4,10 +4,34 @@ import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ApproveArt, DraftArt, MomentsArt, RecapArt } from "@/components/tour-art";
 import { Button } from "@/components/ui";
+import { useWorkspace } from "@/components/workspace";
 
 const SEEN = "otp_tour_seen";
 
-const SLIDES = [
+const SOLO_SLIDES = [
+  {
+    Art: MomentsArt,
+    title: "It finds what you shipped",
+    body: "opentopost reads GitHub, Linear, Notion, your notes and voice notes, and picks what is worth a post. Each one shows the facts it found.",
+  },
+  {
+    Art: DraftArt,
+    title: "It writes the post in your voice",
+    body: "Your best idea is drafted for you. Every claim links to a fact from your work, so nothing is made up.",
+  },
+  {
+    Art: ApproveArt,
+    title: "You approve it, then it posts",
+    body: "Approve, edit or pass. It posts to your LinkedIn on the day you pick, with a tracked link.",
+  },
+  {
+    Art: RecapArt,
+    title: "Every Friday, see what it brought you",
+    body: "Results shows the clicks on each post and the DMs, calls and offers you log against it.",
+  },
+];
+
+const TEAM_SLIDES = [
   {
     Art: MomentsArt,
     title: "It finds what your team shipped",
@@ -48,6 +72,8 @@ function markSeen() {
 
 /** A four-step tour shown on the first visit. `open` lets the dashboard reopen it. */
 export function WelcomeTour({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { solo } = useWorkspace();
+  const SLIDES = solo ? SOLO_SLIDES : TEAM_SLIDES;
   const [index, setIndex] = useState(0);
   useEffect(() => {
     if (!open) return;

@@ -19,7 +19,7 @@ export default function LinkedInPhoto() {
           <PhotoTool />
         </div>
       </Container>
-      <FinalCta title="Your photo is ready. Now give your team something to post." body="opentopost turns the work your team already does into LinkedIn posts, written in each person's own voice." />
+      <FinalCta title="Your photo is ready. Now give people a reason to look." body="opentopost reads the work you already do and writes LinkedIn posts in your voice, with every claim linked to its source." />
     </MarketingShell>
   );
 }

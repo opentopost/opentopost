@@ -8,8 +8,8 @@ import { isManager } from "@/lib/roles";
 // Members see only their own settings. Owners and admins see the workspace settings too.
 const TABS = [
   { href: "/settings/general", label: "General", manager: true },
-  { href: "/settings/members", label: "Members", manager: true },
-  { href: "/settings/rules", label: "Rules", manager: true },
+  { href: "/settings/members", label: "Members", manager: true, team: true },
+  { href: "/settings/rules", label: "Rules", manager: true, team: true },
   { href: "/settings/model", label: "Model", manager: true },
   { href: "/settings/publishing", label: "Publishing", manager: false },
   { href: "/settings/api", label: "API and agents", manager: false },
@@ -21,9 +21,9 @@ const TABS = [
 
 export function SettingsTabs({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { member } = useWorkspace();
+  const { member, solo } = useWorkspace();
   const manager = isManager(member.role);
-  const tabs = TABS.filter((tab) => manager || !tab.manager);
+  const tabs = TABS.filter((tab) => (manager || !tab.manager) && !(solo && "team" in tab));
   return (
     <div className="mx-auto flex max-w-[880px] flex-col gap-6">
       <div className="flex flex-col gap-4">

@@ -1,55 +1,43 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
 import { PAGES, pageMetadata, SITE } from "@/lib/site";
-import { Screen, type ScreenName } from "@/components/marketing/screen";
+import { Vignette, type VignetteName } from "@/components/marketing/vignettes";
 import { PageHero } from "@/components/marketing/sections";
 import { Container, FinalCta, MarketingShell, StartButtons } from "@/components/marketing/shell";
 import { Eyebrow } from "@/components/ui";
 
 export const metadata: Metadata = pageMetadata("howItWorks");
 
-const STEPS: { eyebrow: string; title: string; body: string; screen: ScreenName; path: string }[] = [
+const STEPS: { eyebrow: string; title: string; body: string; vignette: VignetteName }[] = [
   {
     eyebrow: "Every day",
-    title: "Moments come from your own work",
-    body: "opentopost reads the last 14 days of the Slack channels, repositories, notes, and MCP servers you connect. It pulls out moments worth a post, and every fact keeps the exact quote it came from.",
-    screen: "moments",
-    path: "moments",
+    title: "Your work, read for you",
+    body: "Connect GitHub, Linear, Notion, or Google Docs, paste notes, or record a two-minute voice note about your week. opentopost reads the last 14 days and pulls out what is worth a post, and every fact keeps the exact line it came from. Ideas are ranked by what you said you want to be known for and who you want to reach.",
+    vignette: "moments",
   },
   {
-    eyebrow: "Scored and matched",
-    title: "Ideas for the right person",
-    body: "Each moment becomes a scored idea, matched to the person closest to the work. The best ideas also go to Slack with a Claim button. Anyone can turn an idea into a personal post or a company page post.",
-    screen: "ideas",
-    path: "ideas",
-  },
-  {
-    eyebrow: "When you claim one",
+    eyebrow: "When you pick one",
     title: "A draft that cites its sources",
-    body: "You get three hooks and a full draft in your voice, or in the company's. Every claim links to its quote. Ask for a change in one sentence, and an owner approves company posts before they go out.",
-    screen: "draft",
-    path: "drafts",
+    body: "Your best idea is already drafted when you open the app: three opening lines and a full post. Every claim links to the line that supports it, and anything with no source is flagged before you can post. Ask for a change in one sentence.",
+    vignette: "draft",
   },
   {
     eyebrow: "Always learning",
-    title: "A voice that stays up to date",
-    body: "Each person adds posts, voice notes, screenshots, and links. opentopost rebuilds their voice profile as they add more and as they edit drafts, and keeps every version.",
-    screen: "voice",
-    path: "voice",
+    title: "A voice that sounds like you",
+    body: "Paste a few of your posts, link an article, upload a screenshot, or talk for a minute. opentopost writes down how you write and updates it every time you edit a draft, so the next one needs fewer changes.",
+    vignette: "voice",
   },
   {
     eyebrow: "On schedule",
-    title: "Posted at the right time",
-    body: "Schedule a post and it publishes to your LinkedIn on its own, or sends you a reminder. Each post carries a tracked link, so you see the signups it brought.",
-    screen: "calendar",
-    path: "calendar",
+    title: "Posted to your LinkedIn",
+    body: "Approve a draft and it goes out on your LinkedIn at the time you pick, with a tracked link. You can also let drafts where every claim has a source schedule themselves.",
+    vignette: "calendar",
   },
   {
     eyebrow: "Every Friday",
-    title: "Everyone sees what it drove",
-    body: "Tracked links count clicks, and your site can report signups and demos. The weekly recap shows the top posts and who posted, in the app and in Slack.",
-    screen: "recap",
-    path: "recap",
+    title: "What each post brought you",
+    body: "Results shows the clicks on every post. When a post leads to a DM, a call, an offer, or a client, log it and tie it to the post. Every Friday an email shows what you posted, what it did, and what is ready for next week.",
+    vignette: "results",
   },
 ];
 
@@ -62,7 +50,7 @@ const STRUCTURED_DATA = {
         { "@type": "ListItem", position: 1, name: SITE.name, item: SITE.url },
         { "@type": "ListItem", position: 2, name: "How it works", item: `${SITE.url}${PAGES.howItWorks.path}` },
       ],
-    }
+    },
   ],
 };
 
@@ -73,8 +61,8 @@ export default function HowItWorks() {
       <Container>
         <PageHero
           eyebrow="How it works"
-          title="From real work to a published post"
-          body="opentopost removes the four things that stop people from posting: finding an idea, writing it, proving it worked, and keeping the habit. These screens are the real app."
+          title="From the work you did to a post that brings something back"
+          body="opentopost removes what stops you from posting: finding something to say, writing it, making sure it is true, and knowing whether it worked."
         >
           <StartButtons />
         </PageHero>
@@ -90,14 +78,12 @@ export default function HowItWorks() {
                 </div>
                 <p className="text-lead text-body md:self-end">{step.body}</p>
               </div>
-              <div className="grid-paper rounded-[14px] p-2 md:p-6">
-                <Screen name={step.screen} path={step.path} priority={index === 0} />
-              </div>
+              <Vignette name={step.vignette} />
             </div>
           ))}
         </Container>
       </section>
-      <FinalCta title="See this week's ideas" body="Connect one source. Your first ideas show up in a few minutes." />
+      <FinalCta title="See what your week was worth" body="Connect one source or record a voice note. Your first draft shows up in a few minutes." />
     </MarketingShell>
   );
 }

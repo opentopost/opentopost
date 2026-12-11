@@ -24,6 +24,7 @@ import {
   Plus,
   Radar,
   Settings,
+  TrendingUp,
   User,
   Users,
   X,
@@ -63,6 +64,7 @@ const NAV: NavItem[] = [
   { href: "/drafts", label: "Drafts", icon: FileText, section: "Your posts", access: "all", space: "personal" },
   { href: "/calendar", label: "Calendar", icon: CalendarDays, section: "Your posts", access: "all", space: "personal" },
   { href: "/voice", label: "Your voice", icon: PenLine, section: "Your posts", access: "all", space: "personal" },
+  { href: "/results", label: "Results", icon: TrendingUp, section: "Your posts", access: "all", space: "personal" },
   {
     href: "/review",
     label: "Review",
@@ -80,6 +82,19 @@ const NAV: NavItem[] = [
   { href: "/sources", label: "Sources", icon: Plug, section: "Workspace", access: "manager", space: "company" },
   { href: "/settings/members", label: "Members", icon: Users, section: "Workspace", access: "manager", space: "company" },
 ];
+/** One person on Free or Pro: their own pages and their sources, with no company view. */
+const SOLO_NAV: NavItem[] = [
+  { href: "/dashboard", label: "Home", icon: LayoutGrid, access: "all", space: "personal" },
+  { href: "/moments", label: "Moments", icon: Milestone, section: "Your posts", access: "all", space: "personal" },
+  { href: "/ideas", label: "Ideas", icon: Lightbulb, section: "Your posts", access: "all", space: "personal" },
+  { href: "/drafts", label: "Drafts", icon: FileText, section: "Your posts", access: "all", space: "personal" },
+  { href: "/calendar", label: "Calendar", icon: CalendarDays, section: "Your posts", access: "all", space: "personal" },
+  { href: "/results", label: "Results", icon: TrendingUp, section: "Your posts", access: "all", space: "personal" },
+  { href: "/voice", label: "Your voice", icon: PenLine, section: "You", access: "all", space: "personal" },
+  { href: "/sources", label: "Sources", icon: Plug, section: "You", access: "all", space: "personal" },
+];
+/** Pages that belong to the Team plan. One person is sent Home from them. */
+const TEAM_PATHS = ["/company", "/review", "/recap", "/insights", "/settings/members", "/settings/rules"];
 const SETTINGS: NavItem = { href: "/settings", label: "Settings", icon: Settings, access: "all", space: "personal" };
 const COMPANY_PATHS = ["/company", "/review", "/recap", "/insights", "/sources", "/settings/members"];
 const SPACE_KEY = "opentopost:space";
@@ -89,7 +104,8 @@ const allowed = (access: Access, role: string) => access === "all" || (access ==
 const MANAGER_SETTINGS = ["general", "members", "rules", "model", "pipeline", "security", "billing"];
 
 /** Members open their own pages. Company and workspace pages are for owners and admins, Review for reviewers. */
-function canOpen(pathname: string, role: string) {
+function canOpen(pathname: string, role: string, solo = false) {
+  if (solo && TEAM_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`))) return false;
   const setting = pathname.match(/^\/settings\/([^/]+)/)?.[1];
   if (setting && MANAGER_SETTINGS.includes(setting)) return isManager(role);
   const item = NAV.find((row) => !row.href.startsWith("/settings") && (pathname === row.href || pathname.startsWith(`${row.href}/`)));
@@ -213,6 +229,7 @@ function NavLinks({
   onNavigate,
   reviewCount = 0,
   collapsed = false,
+  solo = false,
 }: {
   pathname: string;
   role: string;
@@ -220,9 +237,10 @@ function NavLinks({
   onNavigate?: () => void;
   reviewCount?: number;
   collapsed?: boolean;
+  solo?: boolean;
 }) {
   const manager = isManager(role);
-  const items = NAV.filter((item) => item.space === space && allowed(item.access, role) && !(item.memberOnly && manager));
+  const items = solo ? SOLO_NAV : NAV.filter((item) => item.space === space && allowed(item.access, role) && !(item.memberOnly && manager));
   return (
     <>
       {items.map((item, index) => {
@@ -428,9 +446,9 @@ function Sidebar({ current, pathname }: { current: Current; pathname: string }) 
         ) : (
           <WorkspaceBox current={current} />
         )}
-        {isManager(current.member.role) && <SpaceSwitch space={space} onChange={setSpace} collapsed={collapsed} />}
+        {isManager(current.member.role) && !current.solo && <SpaceSwitch space={space} onChange={setSpace} collapsed={collapsed} />}
         <nav aria-label="App" className={`flex flex-col gap-0.5 ${collapsed ? "items-center" : ""}`}>
-          <NavLinks pathname={pathname} role={current.member.role} space={space} reviewCount={reviewCount} collapsed={collapsed} />
+          <NavLinks pathname={pathname} role={current.member.role} space={space} reviewCount={reviewCount} collapsed={collapsed} solo={current.solo} />
         </nav>
       </div>
       <div className={`mt-auto flex flex-col ${collapsed ? "items-center gap-2 pb-3" : ""}`}>
@@ -488,7 +506,7 @@ function MobileBar({ current, pathname }: { current: Current; pathname: string }
         <div className="fixed inset-x-0 top-12 bottom-0 z-40 flex flex-col bg-canvas">
           <div className="flex flex-col gap-3 p-3">
             <WorkspaceBox current={current} />
-            {isManager(current.member.role) && (
+            {isManager(current.member.role) && !current.solo && (
               <SpaceSwitch
                 space={space}
                 onChange={(next) => {
@@ -498,7 +516,7 @@ function MobileBar({ current, pathname }: { current: Current; pathname: string }
               />
             )}
             <nav aria-label="App" className="flex flex-col gap-0.5">
-              <NavLinks pathname={pathname} role={current.member.role} space={space} onNavigate={() => setOpen(false)} reviewCount={reviewCount} />
+              <NavLinks pathname={pathname} role={current.member.role} space={space} onNavigate={() => setOpen(false)} reviewCount={reviewCount} solo={current.solo} />
               <NavLink item={SETTINGS} pathname={pathname} onNavigate={() => setOpen(false)} reviewCount={0} collapsed={false} />
             </nav>
           </div>
@@ -584,12 +602,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <MobileBar current={current} pathname={pathname} />
           <main className="w-full flex-1 px-4 py-8 md:px-8 md:pt-12 md:pb-10">
-            {canOpen(pathname, current.member.role) ? (
+            {canOpen(pathname, current.member.role, current.solo) ? (
               children
             ) : (
               <div className="mx-auto flex max-w-[440px] flex-col items-center gap-3 pt-16 text-center">
-                <h1 className="text-[20px] font-medium">This page is for workspace owners</h1>
-                <p className="text-[14px] text-muted">Your posts, drafts and voice are all in the sidebar.</p>
+                <h1 className="text-[20px] font-medium">{current.solo ? "This page is part of the Team plan" : "This page is for workspace owners"}</h1>
+                <p className="text-[14px] text-muted">
+                  {current.solo ? "Members, review, and team recaps turn on with Team. Your posts, drafts and results are all in the sidebar." : "Your posts, drafts and voice are all in the sidebar."}
+                </p>
                 <Link href="/dashboard" className={buttonClass("primary")}>
                   Go home
                 </Link>

@@ -589,6 +589,7 @@ export const processSample = internalAction({
         const text = (await fetchPage(sample.sourceUrl!)).slice(0, 40000);
         if (text.length < MIN_TEXT) throw new ConvexError("We could not find writing on that page. Paste the text instead.");
         const { output } = await structured(ctx, sample.workspaceId, "scan", {
+          call: "read-page",
           instructions: READ_PAGE,
           prompt: quote("page", text),
           schema: extraction,
@@ -816,6 +817,7 @@ async function runAnalysis(
   await ctx.runMutation(internal.voice.setAnalyzing, { ...fields, analyzing: true });
   try {
     const { output } = await structured(ctx, input.workspaceId, "draft", {
+      call: "analyze-voice",
       instructions: input.company ? COMPANY_ANALYSIS : PERSON_ANALYSIS,
       prompt,
       schema: z.object({

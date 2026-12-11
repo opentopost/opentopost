@@ -9,27 +9,30 @@ export default function CompareTaplio() {
     <ComparePage
       page="compareTaplio"
       rival="Taplio"
-      intro="Taplio helps one person write, schedule, and grow on LinkedIn. opentopost finds the stories in a whole team's work, writes a post for the person who did it, and shows which posts brought signups."
+      intro="Taplio helps you write, schedule, and grow on LinkedIn, with ideas drawn from viral posts. opentopost starts from the work you actually did: it reads your GitHub, Linear, Notion, and notes, writes posts in your voice with every claim linked to its source, and shows what each post brought you."
       rows={[
-        { label: "Built for", cells: ["A startup team and its company page", "One creator or founder"] },
-        { label: "Where ideas come from", cells: ["Your team's GitHub, Slack, Linear, Notion, and 7 more", "Viral posts, trends, and your own prompts"] },
+        { label: "Built for", cells: ["People who ship: engineers, DevRels, designers, technical founders", "Creators and founders growing on LinkedIn"] },
+        { label: "Where ideas come from", cells: ["Your GitHub, Linear, Notion, Google Docs, notes, and voice notes", "A database of viral posts and your own prompts"] },
         { label: "Claims linked to a source", cells: [true, false] },
-        { label: "Voice for each person on a team", cells: [true, "Per account"] },
-        { label: "Review before posting", cells: ["Reviewer role, required for company posts", "Team collaboration on Growth and Pro"] },
+        { label: "Ideas ranked by your goal", note: "What you want to be known for, and who you want to reach", cells: [true, "Not listed"] },
         { label: "Scheduling", cells: [true, true] },
-        { label: "Signups and demos by post", note: "From your own site or CRM", cells: ["HubSpot, Attio, or API", false] },
-        { label: "MCP server, REST API, webhooks", cells: [true, "Not listed"] },
-        { label: "Open source and self-hosted", cells: [true, false] },
-        { label: "Price", cells: ["Free with your own key. Team $15 per member a month", "$39 to $199 a month"] },
+        { label: "Clicks per post from a tracked link", cells: [true, "Not listed"] },
+        { label: "Log of DMs, calls, and offers per post", cells: [true, "Not listed"] },
+        { label: "Engagement and lead outreach tools", cells: [false, "Growth and Pro plans"] },
+        { label: "Price", cells: ["Free with your own key. Pro $19 a month", "$39 to $199 a month"] },
       ]}
-      pickThem={["You post as one person and want to grow your own audience", "You want lead outreach and engagement tools inside LinkedIn", "You want ideas from what is trending on LinkedIn"]}
+      pickThem={[
+        "You want ideas from what is already working on LinkedIn",
+        "You want engagement and lead outreach tools inside LinkedIn",
+        "You already know what to post and need scheduling",
+      ]}
       pickUs={[
-        "You want engineers, designers, and support to post about work they really did",
-        "You need every claim checked against a source and reviewed before it goes out",
-        "You want to know which posts brought signups, not only likes",
-        "You want your agents to run the flow, or to host it yourself",
+        "You ship real work every week and never find the hour to post about it",
+        "You want every claim checked against what you actually did",
+        "You want to see which posts brought DMs, calls, and offers, not only likes",
+        "You want it free with your own model key",
       ]}
-      checked="14 October 2026"
+      checked="11 December 2026"
       sources={[{ label: "Taplio's pricing page", href: "https://taplio.com/blog/taplio-pricing" }]}
     />
   );

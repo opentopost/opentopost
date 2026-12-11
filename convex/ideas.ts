@@ -181,7 +181,7 @@ export const scanInput = internalQuery({
         author: item.author ?? null,
         createdAt: item.createdAt,
       })),
-      members: members.map((member) => ({ _id: member._id, name: member.name })),
+      members: members.map((member) => ({ _id: member._id, name: member.name, goal: member.goal ? { knownFor: member.goal.knownFor, audience: member.goal.audience } : null })),
       pastTitles: pastIdeas.map((idea) => idea.title),
       postedTitles: pastIdeas.filter((idea) => idea.status === "posted").map((idea) => idea.title),
       sourceIds: sources.map((source) => source._id),
@@ -209,7 +209,16 @@ const SCORE_INSTRUCTIONS = `You score LinkedIn post ideas for a team. Score each
 - audienceFit: would founders, engineers, or customers in this field care?
 - timeliness: is it recent or tied to something happening now?
 Give two or three short reasons. Pick the team member who is closest to the work, using only names from the member list, or leave it empty.
-Ideas that were posted before are a guide to what this team's audience likes.`;
+Ideas that were posted before are a guide to what this team's audience likes.
+When a person has a goal, score audienceFit for that person: would the people they want to reach care, and does the post build what they want to be known for? Say so in a reason when it does or does not.`;
+
+/** Plain average without a goal. With a goal, audience fit counts most, because it says whether the post helps that person. */
+export function totalScore(parts: { novelty: number; proof: number; audienceFit: number; timeliness: number }, goal: boolean) {
+  const total = goal
+    ? parts.novelty * 0.2 + parts.proof * 0.25 + parts.audienceFit * 0.35 + parts.timeliness * 0.2
+    : (parts.novelty + parts.proof + parts.audienceFit + parts.timeliness) / 4;
+  return Math.min(100, Math.max(0, Math.round(total * 10)));
+}
 
 export const scan = internalAction({
   args: { workspaceId: v.id("workspaces"), runId: v.id("runs") },
@@ -254,6 +263,7 @@ export const scan = internalAction({
         .join("\n\n");
 
       const found = await structured(ctx, args.workspaceId, "scan", {
+        call: "scan-moments",
         instructions: SCAN_INSTRUCTIONS,
         prompt: [
           input.rules.length
@@ -317,9 +327,19 @@ export const scan = internalAction({
       }
 
       const scored = await structured(ctx, args.workspaceId, "score", {
+        call: "score-ideas",
         instructions: SCORE_INSTRUCTIONS,
         prompt: [
           quote("members", input.members.map((member) => member.name).join("\n")),
+          input.members.some((member) => member.goal)
+            ? quote(
+                "goals",
+                input.members
+                  .filter((member) => member.goal)
+                  .map((member) => `${member.name} wants to be known for: ${member.goal!.knownFor}\nand wants to reach: ${member.goal!.audience}`)
+                  .join("\n\n"),
+              )
+            : "",
           input.postedTitles.length ? quote("ideas_that_were_posted", input.postedTitles.join("\n")) : "",
           input.pastTitles.length ? quote("past_ideas", input.pastTitles.join("\n")) : "",
           quote(
@@ -356,11 +376,11 @@ export const scan = internalAction({
         const parts = score
           ? { novelty: score.novelty, proof: score.proof, audienceFit: score.audienceFit, timeliness: score.timeliness }
           : { novelty: 5, proof: 5, audienceFit: 5, timeliness: 5 };
-        const total = Math.round(((parts.novelty + parts.proof + parts.audienceFit + parts.timeliness) / 4) * 10);
         const byName = (name: string) =>
           input.members.find((m) => m.name.toLowerCase() === name.trim().toLowerCase());
         const member = (score?.member && byName(score.member)) || moment.people.map(byName).find(Boolean);
         const fallback = input.members.length === 1 ? input.members[0] : undefined;
+        const total = totalScore(parts, Boolean((member || fallback)?.goal));
         const sourceItemIds = [...new Set(moment.facts.map((fact) => fact.sourceItemId))];
         const factList = moment.facts.map((fact) => ({ id: fact.id, text: fact.text, quote: fact.quote }));
         const shortTitle = (text: string) => (text.length > 90 ? `${text.slice(0, 87).replace(/\s+\S*$/, "")}...` : text);
@@ -379,7 +399,7 @@ export const scan = internalAction({
           idea: {
             title: grounded(moment.idea.title.trim(), factList, momentTitle),
             angle: grounded(moment.idea.angle.trim(), factList, momentSummary),
-            score: Math.min(100, Math.max(0, total)),
+            score: total,
             scores: parts,
             scoreReasons: score?.reasons ?? [],
             sourceItemIds,

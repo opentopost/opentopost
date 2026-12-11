@@ -9,6 +9,7 @@ import type { ActionCtx } from "../_generated/server";
 import { decrypt } from "./crypto";
 import { hostedApiKey } from "./plan";
 import { CAPABILITIES, type Capabilities, type Provider, type Task } from "./providers";
+import { gatewayEnabled, gatewayModel, type GatewayContext } from "./weflayr";
 
 export type ResolvedModel = {
   model: LanguageModel;
@@ -16,6 +17,8 @@ export type ResolvedModel = {
   modelId: string;
   capabilities: Capabilities;
   hosted: boolean;
+  /** Set when the call goes through the Weflayr gateway. */
+  gateway?: GatewayContext;
 };
 
 function build(provider: Provider, apiKey: string, modelId: string): LanguageModel {
@@ -31,8 +34,24 @@ function build(provider: Provider, apiKey: string, modelId: string): LanguageMod
   }
 }
 
-export async function getModel(ctx: ActionCtx, workspaceId: Id<"workspaces">, task: Task, media = false): Promise<ResolvedModel> {
+export async function getModel(
+  ctx: ActionCtx,
+  workspaceId: Id<"workspaces">,
+  task: Task,
+  media = false,
+  allowGateway = true,
+): Promise<ResolvedModel> {
   const resolved = await ctx.runQuery(internal.modelConfig.resolve, { workspaceId, task, media });
+  if (resolved.hosted && allowGateway && !media && gatewayEnabled(workspaceId)) {
+    return {
+      model: gatewayModel(resolved.modelId),
+      provider: resolved.provider,
+      modelId: resolved.modelId,
+      capabilities: CAPABILITIES[resolved.provider],
+      hosted: true,
+      gateway: { customerName: resolved.workspaceName, plan: resolved.plan },
+    };
+  }
   let apiKey: string;
   if (resolved.hosted) {
     const hostedKey = hostedApiKey(resolved.provider);

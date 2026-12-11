@@ -10,7 +10,7 @@ const CUT = { mobile: 140, desktop: 210 } as const;
 type Device = keyof typeof CUT;
 
 const SAMPLE =
-  "Northwind stopped polling our API last month, and their ops team noticed before we told them.\n\nDeliveries now land in under 2 seconds instead of 30, and the only thing they changed was moving to webhooks.\n\nWhat do you still poll that you could have pushed?";
+  "Our edge worker spent most of its cold start not running our code.\n\nIt loaded the crypto module and parsed config on every boot. Moving both out of the cold start took p50 from 1.4 seconds to 380 ms.\n\nBefore you tune your handler, look at what runs before it.";
 
 function fold(text: string, device: Device) {
   const limit = CUT[device];
